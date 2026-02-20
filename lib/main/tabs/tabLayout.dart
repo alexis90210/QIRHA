@@ -1,9 +1,12 @@
 // ignore_for_file: avoid_print, prefer_const_literals_to_create_immutables, prefer_const_constructors
 
+import 'package:carousel_slider/carousel_controller.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:qirha/functions/util_functions.dart';
 import 'package:qirha/model/all_model.dart';
+import 'package:qirha/res/images.dart';
 import 'package:sticky_headers/sticky_headers/widget.dart';
 import 'package:qirha/api/services.dart';
 import 'package:qirha/res/colors.dart';
@@ -19,6 +22,18 @@ class TabLayout extends StatefulWidget {
 
 class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
   final ScrollController _mainScrollController = ScrollController();
+
+  final List<MainCarouselModel> imageList = <MainCarouselModel>[
+    MainCarouselModel(img: banner_1),
+    MainCarouselModel(img: banner_3),
+    MainCarouselModel(img: banner_4),
+    MainCarouselModel(img: banner_5),
+  ];
+
+  int _currentCarouselBannerIndex = 0;
+
+  final CarouselSliderController _controllerSlider = CarouselSliderController();
+
   double currentScrollPosition = 0;
 
   String currentTitle = '';
@@ -126,7 +141,17 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 160),
+                    Stack(
+                      children: [
+                        BannerCarouselSlider(),
+                        Positioned(
+                          bottom: 0,
+                          right: 10,
+                          child: BannerCarouselIndicator(context),
+                        ),
+                      ],
+                    ),
+
                     StickyHeader(
                       header: Container(
                         width: MediaQuery.of(context).size.width,
@@ -252,4 +277,80 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
       ),
     );
   }
+
+  // BANNER CAROUSEL
+
+  Row BannerCarouselIndicator(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: imageList.asMap().entries.map((entry) {
+        return GestureDetector(
+          onTap: () => _controllerSlider.animateToPage(entry.key),
+          child: Container(
+            width: 8.0,
+            height: 8.0,
+            margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  (Theme.of(context).brightness == Brightness.dark
+                          ? WHITE
+                          : PRIMARY)
+                      .withOpacity(
+                        _currentCarouselBannerIndex == entry.key ? 0.9 : 0.4,
+                      ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  CarouselSlider BannerCarouselSlider() {
+    return CarouselSlider(
+      carouselController: _controllerSlider,
+      items: imageList.map((image) {
+        return Builder(
+          builder: (BuildContext context) {
+            return GestureDetector(
+              onTap: () {
+                // action au clic
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 0,
+                  vertical: 0,
+                ), // espace entre images
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(0),
+                  child: Image.asset(
+                    image.img as String,
+                    fit: BoxFit.cover,
+                    width: MediaQuery.of(context).size.width,
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      }).toList(),
+      options: CarouselOptions(
+        autoPlay: true,
+        enlargeCenterPage: false,
+        aspectRatio: 1.3,
+        viewportFraction:
+            0.99, // chaque image occupe 99% → pour laisser la prochaine image charger rapidement dans les 0.1% restant
+        enableInfiniteScroll: true,
+        autoPlayCurve: Curves.easeInOut,
+        autoPlayAnimationDuration: const Duration(milliseconds: 800),
+        onPageChanged: (index, reason) {
+          setState(() {
+            _currentCarouselBannerIndex = index;
+          });
+        },
+      ),
+    );
+  }
+
+  // fin
 }

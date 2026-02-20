@@ -27,6 +27,17 @@ class ToutTabScreen extends StatefulWidget {
 }
 
 class _ToutTabScreenState extends State<ToutTabScreen> {
+  final List<MainCarouselModel> imageList = <MainCarouselModel>[
+    MainCarouselModel(img: banner_1),
+    MainCarouselModel(img: banner_3),
+    MainCarouselModel(img: banner_4),
+    MainCarouselModel(img: banner_5),
+  ];
+
+  int _currentCarouselBannerIndex = 0;
+
+  final CarouselSliderController _controllerSlider = CarouselSliderController();
+
   late String? utilisateur_id;
 
   Future<void> _handleRefresh() async {}
@@ -177,7 +188,16 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
             SingleChildScrollView(
               child: Column(
                 children: [
-                  SizedBox(height: 160),
+                  Stack(
+                    children: [
+                      BannerCarouselSlider(),
+                      Positioned(
+                        bottom: 0,
+                        right: 10,
+                        child: BannerCarouselIndicator(context),
+                      ),
+                    ],
+                  ),
 
                   Container(
                     height: 255,
@@ -193,7 +213,7 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
                       itemBuilder: (context, index) {
                         return GestureDetector(
                           onTap: () {},
-                          child: Container(
+                          child: SizedBox(
                             height: 80,
                             child: Column(
                               children: [
@@ -488,4 +508,80 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
       ],
     );
   }
+
+  // BANNER CAROUSEL
+
+  Row BannerCarouselIndicator(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: imageList.asMap().entries.map((entry) {
+        return GestureDetector(
+          onTap: () => _controllerSlider.animateToPage(entry.key),
+          child: Container(
+            width: 8.0,
+            height: 8.0,
+            margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  (Theme.of(context).brightness == Brightness.dark
+                          ? WHITE
+                          : PRIMARY)
+                      .withOpacity(
+                        _currentCarouselBannerIndex == entry.key ? 0.9 : 0.4,
+                      ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  CarouselSlider BannerCarouselSlider() {
+    return CarouselSlider(
+      carouselController: _controllerSlider,
+      items: imageList.map((image) {
+        return Builder(
+          builder: (BuildContext context) {
+            return GestureDetector(
+              onTap: () {
+                // action au clic
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 0,
+                  vertical: 0,
+                ), // espace entre images
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(0),
+                  child: Image.asset(
+                    image.img as String,
+                    fit: BoxFit.cover,
+                    width: MediaQuery.of(context).size.width,
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      }).toList(),
+      options: CarouselOptions(
+        autoPlay: true,
+        enlargeCenterPage: false,
+        aspectRatio: 1.3,
+        viewportFraction:
+            0.99, // chaque image occupe 99% → pour laisser la prochaine image charger rapidement dans les 0.1% restant
+        enableInfiniteScroll: true,
+        autoPlayCurve: Curves.easeInOut,
+        autoPlayAnimationDuration: const Duration(milliseconds: 800),
+        onPageChanged: (index, reason) {
+          setState(() {
+            _currentCarouselBannerIndex = index;
+          });
+        },
+      ),
+    );
+  }
+
+  // fin
 }

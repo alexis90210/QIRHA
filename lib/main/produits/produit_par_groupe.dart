@@ -187,7 +187,6 @@ class _ProduitParGroupeState extends State<ProduitParGroupe>
           ),
         ),
         espacementWidget(height: 50),
-        noMoreProduit(),
       ],
     );
   }

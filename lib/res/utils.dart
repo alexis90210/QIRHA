@@ -279,51 +279,67 @@ customNetWorkImage({
 Column ProduitDetailView({ProduitModel? produit}) {
   return Column(
     children: [
-      Stack(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: 200,
-              child: FadeInImage.assetNetwork(
-                placeholder: placeholder,
-                image: (produit?.url_image?.isEmpty ?? true)
-                    ? demoPic
-                    : produit!.url_image!,
-                fit: BoxFit.cover,
-              ),
-            ),
+      ClipRRect(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(8),
+          topRight: Radius.circular(8),
+          bottomLeft: Radius.circular(4),
+          bottomRight: Radius.circular(4),
+        ),
+        child: SizedBox(
+          height: 250,
+          child: FadeInImage.assetNetwork(
+            placeholder: placeholder,
+            image: (produit?.url_image?.isEmpty ?? true)
+                ? demoPic
+                : produit!.url_image!,
+            fit: BoxFit.cover,
           ),
-          if (produit?.est_en_promo == true)
-            Positioned(
-              right: 10,
-              bottom: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: DANGER, width: .6),
-                ),
-                child: customCenterText(
-                  '- ${((produit?.taux_reduction ?? 0) * 100).toStringAsFixed(0)}%',
-                  style: TextStyle(color: DANGER, fontSize: 8),
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
       Container(
-        decoration: const BoxDecoration(
-          color: Color.fromARGB(144, 239, 239, 240),
-        ),
-        height: 75,
+        color: WHITE,
+
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 8.0,
-                horizontal: 8.0,
+            if (produit?.est_en_promo == true)
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(5),
+                    margin: const EdgeInsets.only(top: 5, bottom: 5),
+                    decoration: BoxDecoration(color: GREEN.withAlpha(200)),
+                    child: customCenterText(
+                      '- ${((produit?.taux_reduction ?? 0) * 100).toStringAsFixed(0)}%',
+                      style: TextStyle(color: WHITE, fontSize: 9),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.only(
+                      left: 5,
+                      right: 20,
+                      top: 5,
+                      bottom: 5,
+                    ),
+                    margin: const EdgeInsets.only(top: 5, bottom: 5),
+                    decoration: BoxDecoration(
+                      color: DARK.withAlpha(200),
+                      borderRadius: BorderRadius.only(
+                        topRight: Radius.circular(30),
+                      ),
+                    ),
+                    child: customCenterText(
+                      'En reduction',
+                      style: TextStyle(color: WHITE, fontSize: 9),
+                    ),
+                  ),
+                ],
               ),
+
+            Container(
+              padding: EdgeInsets.only(left: 8, bottom: 8, right: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -337,7 +353,7 @@ Column ProduitDetailView({ProduitModel? produit}) {
                               style: TextStyle(
                                 color: PRIMARY,
                                 fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                             espacementWidget(width: 5),
@@ -363,7 +379,7 @@ Column ProduitDetailView({ProduitModel? produit}) {
                               style: TextStyle(
                                 color: PRIMARY,
                                 fontSize: 12,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
@@ -373,7 +389,7 @@ Column ProduitDetailView({ProduitModel? produit}) {
                     maxLines: 2,
                     style: const TextStyle(
                       color: Color.fromARGB(225, 0, 0, 0),
-                      fontSize: 11,
+                      fontSize: 10,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -395,31 +411,7 @@ GestureDetector ProduitCardView(
     onTap: () => CustomPageRoute(DetailProduit(produit: produit), context),
     child: ClipRRect(
       borderRadius: const BorderRadius.all(Radius.circular(8)),
-      child: Container(
-        decoration: BoxDecoration(color: WHITE),
-        child: Stack(
-          children: [
-            ProduitDetailView(produit: produit),
-            Positioned(
-              left: 6,
-              top: 6,
-              child: Container(
-                padding: const EdgeInsets.all(5.0),
-                margin: const EdgeInsets.all(5.0),
-                decoration: BoxDecoration(
-                  color: GREY,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: HeroIcon(
-                  HeroIcons.shoppingCart,
-                  size: 14,
-                  color: PRIMARY,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: Container(child: ProduitDetailView(produit: produit)),
     ),
   );
 }
@@ -494,169 +486,104 @@ Container roundedImageContainer({
   );
 }
 
-Column customTailleWidget() {
-  return Column(
-    mainAxisAlignment: MainAxisAlignment.start,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: customText(
-          'TAILLE',
-          style: TextStyle(
-            color: DARK,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-      espacementWidget(height: 3),
-      Wrap(
-        children: [
-          customSizeContainer(label: 'S'),
-          customSizeContainer(label: 'M'),
-          customSizeContainer(label: 'L'),
-          customSizeContainer(label: 'XL'),
-          customSizeContainer(label: 'XXL'),
-        ],
-      ),
-    ],
-  );
-}
-
-Column customCouleurWidget() {
-  return Column(
-    mainAxisAlignment: MainAxisAlignment.start,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: customText(
-          'COULEUR',
-          style: TextStyle(
-            color: DARK,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-      espacementWidget(height: 2),
-      Wrap(
-        children: [
-          roundedImageContainer(
-            width: 50,
-            height: 30,
-            image:
-                'https://m.media-amazon.com/images/I/81Dh3-zHCsL._AC_SY675_.jpg',
-          ),
-          roundedImageContainer(
-            width: 50,
-            height: 30,
-            image:
-                'https://m.media-amazon.com/images/I/71-og9SGxtL._AC_SY741_.jpg',
-          ),
-          roundedImageContainer(
-            width: 50,
-            height: 30,
-            image:
-                'https://m.media-amazon.com/images/I/71n-feem8lS._AC_SY679_.jpg',
-          ),
-          roundedImageContainer(
-            width: 50,
-            height: 30,
-            image:
-                'https://m.media-amazon.com/images/I/71Gymmqy2TL._AC_SY675_.jpg',
-          ),
-          roundedImageContainer(
-            width: 50,
-            height: 30,
-            image:
-                'https://m.media-amazon.com/images/I/81Dh3-zHCsL._AC_SY675_.jpg',
-          ),
-        ],
-      ),
-    ],
-  );
-}
-
-AppBar MyAppBar(BuildContext context) {
+AppBar MyAppBar(
+  BuildContext context, {
+  bool isScrolling = false,
+  required Color? backgroundColor,
+}) {
   return AppBar(
-    backgroundColor: Colors.transparent,
+    backgroundColor: backgroundColor,
 
     leading: GestureDetector(
       onTap: () => CustomPageRoute(const MessagerieScreen(), context),
-      child: HeroIcon(HeroIcons.envelope, size: 25, color: WHITE),
+      child: HeroIcon(
+        HeroIcons.envelope,
+        size: 22,
+        color: backgroundColor != Colors.transparent ? DARK : WHITE,
+      ),
     ),
-    title: ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        height: 40,
-        decoration: BoxDecoration(color: WHITE),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: GestureDetector(
+    title: Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: WHITE,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: backgroundColor == Colors.transparent ? WHITE : DARK,
+          width: 2,
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: () {
+              CustomPageRoute(const SearchBarScreen(), context);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 2.0,
+                horizontal: 10,
+              ),
+              child: customText(
+                'Rechercher',
+                style: TextStyle(fontSize: 12, color: DARK),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              GestureDetector(
+                onTap: () => checkPermissionAndOpenCanera(context),
+                child: SizedBox(
+                  width: 50,
+                  height: 40,
+                  child: HeroIcon(HeroIcons.camera, size: 15, color: PRIMARY),
+                ),
+              ),
+              GestureDetector(
                 onTap: () {
                   CustomPageRoute(const SearchBarScreen(), context);
                 },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8.0,
-                    horizontal: 15,
+                child: Container(
+                  width: 50,
+                  height: 40,
+                  padding: EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: customText(
-                    'Rechercher',
-                    style: TextStyle(fontSize: 14, color: DARK),
-                  ),
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () => checkPermissionAndOpenCanera(context),
-                  child: SizedBox(
-                    width: 50,
-                    height: 40,
-                    child: HeroIcon(HeroIcons.camera, size: 20, color: PRIMARY),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    CustomPageRoute(const SearchBarScreen(), context);
-                  },
                   child: Container(
-                    width: 50,
-                    height: 40,
-                    padding: EdgeInsets.all(5),
-                    decoration: BoxDecoration(color: Colors.transparent),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: PRIMARY,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: HeroIcon(
-                        HeroIcons.magnifyingGlass,
-                        size: 20,
-                        color: WHITE,
-                      ),
+                    decoration: BoxDecoration(
+                      color: PRIMARY,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: HeroIcon(
+                      HeroIcons.magnifyingGlass,
+                      size: 15,
+                      color: WHITE,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     ),
     actions: [
       GestureDetector(
         onTap: () {},
-        child: HeroIcon(HeroIcons.heart, size: 25, color: WHITE),
+        child: HeroIcon(
+          HeroIcons.heart,
+          size: 22,
+          color: backgroundColor != Colors.transparent ? DARK : WHITE,
+        ),
       ),
       espacementWidget(width: 14),
-      MyCartWidget(size: 25, color: WHITE),
+      MyCartWidget(
+        size: 22,
+        color: backgroundColor != Colors.transparent ? DARK : WHITE,
+      ),
       espacementWidget(width: 10),
     ],
   );
@@ -956,40 +883,30 @@ FonctionnaliteAccessRapideItem(
     onTap: press,
     child: Padding(
       padding: const EdgeInsets.all(3.0),
-      child: SizedBox(
-        width: 160,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            height: 50,
-            decoration: BoxDecoration(color: WHITE),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4.0),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: GREY,
+                  ),
+                  child: HeroIcon(icon, size: 12, color: color),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(5.0),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: GREY,
-                      ),
-                      child: HeroIcon(icon, size: 15, color: color),
-                    ),
-                    espacementWidget(width: 10),
-                    customText(
-                      text,
-                      softWrap: true,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: color, fontSize: 11),
-                    ),
-                  ],
+                espacementWidget(width: 5),
+                customText(
+                  text,
+                  softWrap: true,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: color, fontSize: 10),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -1127,24 +1044,6 @@ Padding informationLivraisonView() {
         Container(width: 50, height: 1, color: PRIMARY),
       ],
     ),
-  );
-}
-
-Column noMoreProduit() {
-  return Column(
-    children: [
-      espacementWidget(height: 30),
-      Center(
-        child: customText(
-          'Oups!! vous avez atteint le fond!',
-          softWrap: true,
-          textAlign: TextAlign.center,
-          maxLines: 3,
-          style: TextStyle(fontSize: 11, color: Colors.black54),
-        ),
-      ),
-      espacementWidget(height: 30),
-    ],
   );
 }
 

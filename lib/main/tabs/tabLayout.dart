@@ -143,7 +143,18 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
                   children: [
                     Stack(
                       children: [
-                        BannerCarouselSlider(),
+                        Stack(
+                          children: [
+                            BannerCarouselSlider(),
+                            Container(
+                              width: MediaQuery.of(context).size.width,
+                              height: 275,
+                              decoration: BoxDecoration(
+                                color: DARK.withAlpha(100),
+                              ),
+                            ),
+                          ],
+                        ),
                         Positioned(
                           bottom: 0,
                           right: 10,
@@ -152,20 +163,23 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
                       ],
                     ),
 
-                    StickyHeader(
-                      header: Container(
-                        width: MediaQuery.of(context).size.width,
-                        color: WHITE,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [groupeCategorie()],
+                    Transform.translate(
+                      offset: Offset(1, -4),
+                      child: StickyHeader(
+                        header: Container(
+                          width: MediaQuery.of(context).size.width,
+                          color: WHITE,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [groupeCategorie()],
+                          ),
                         ),
-                      ),
-                      content: Column(
-                        children: [
-                          espacementWidget(height: 10),
-                          produitView(context),
-                        ],
+                        content: Column(
+                          children: [
+                            espacementWidget(height: 10),
+                            produitView(context),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -196,7 +210,6 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
           ),
         ),
         espacementWidget(height: 50),
-        noMoreProduit(),
       ],
     );
   }

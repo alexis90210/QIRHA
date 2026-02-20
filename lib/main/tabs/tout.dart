@@ -183,77 +183,108 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
         backgroundColor: PRIMARY,
         triggerMode: RefreshIndicatorTriggerMode.onEdge,
         // color: WHITE,
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Column(
+        child: SingleChildScrollView(
+          physics: BouncingScrollPhysics(),
+          child: Column(
+            children: [
+              Stack(
                 children: [
                   Stack(
                     children: [
                       BannerCarouselSlider(),
-                      Positioned(
-                        bottom: 0,
-                        right: 10,
-                        child: BannerCarouselIndicator(context),
+                      Container(
+                        width: MediaQuery.of(context).size.width,
+                        height: 275,
+                        decoration: BoxDecoration(color: DARK.withAlpha(80)),
                       ),
                     ],
                   ),
-
-                  Container(
-                    height: 255,
-                    padding: EdgeInsets.all(5),
-                    decoration: BoxDecoration(color: WHITE),
-                    child: GridView.builder(
-                      scrollDirection: Axis.horizontal,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                          ),
-                      itemCount: 45,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () {},
-                          child: SizedBox(
-                            height: 80,
-                            child: Column(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadiusGeometry.circular(
-                                    20,
-                                  ),
-                                  child: SizedBox(
-                                    height: 60,
-                                    child: FadeInImage.assetNetwork(
-                                      placeholder: placeholder,
-                                      image: demoPic,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(3),
-                                  child: customCenterText(
-                                    'T-shirt',
-                                    textAlign: TextAlign.center,
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 3,
-                                    softWrap: true,
-                                    style: TextStyle(fontSize: 11, color: DARK),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  Positioned(
+                    bottom: 0,
+                    right: 10,
+                    child: BannerCarouselIndicator(context),
                   ),
-
-                  MainScreenContent(context),
                 ],
               ),
-            ),
-          ],
+
+              Transform.translate(
+                offset: Offset(1, -4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                  child: Container(
+                    color: WHITE,
+                    child: Column(
+                      children: [
+                        espacementWidget(height: 10),
+                        Container(
+                          margin: EdgeInsets.symmetric(horizontal: 4),
+                          width: MediaQuery.of(context).size.width - 8,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: PRIMARY.withAlpha(15),
+                          ),
+
+                          child: FonctionnaliteAccessRapide(),
+                        ),
+
+                        Container(
+                          height: 255,
+                          padding: EdgeInsets.only(top: 15, bottom: 5),
+                          decoration: BoxDecoration(color: WHITE),
+                          child: GridView.builder(
+                            scrollDirection: Axis.horizontal,
+                            physics: BouncingScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                ),
+                            itemCount: 45,
+                            itemBuilder: (context, index) {
+                              return GestureDetector(
+                                onTap: () {},
+                                child: Column(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius:
+                                          BorderRadiusGeometry.circular(10),
+                                      child: SizedBox(
+                                        width: 43,
+                                        child: FadeInImage.assetNetwork(
+                                          placeholder: placeholder,
+                                          image: pic,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(3),
+                                      child: customCenterText(
+                                        'Chaise de bureau',
+                                        textAlign: TextAlign.center,
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 3,
+                                        softWrap: true,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: DARK,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              MainScreenContent(context),
+            ],
+          ),
         ),
       ),
     );
@@ -263,29 +294,29 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
     return Column(
       children: [
         // Bazar reduction
-        if (ListProduitEnReduction.isNotEmpty) ProduitsEnReduction(),
+        // if (ListProduitEnReduction.isNotEmpty) ProduitsEnReduction(),
+        Container(
+          decoration: BoxDecoration(color: GREY),
+          child: Column(
+            children: [
+              StackedQuickBar(context),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: StaggeredGrid.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 12,
+                  children: [
+                    for (var i = 0; i < allProduits.length; i++)
+                      ProduitCardView(context, produit: allProduits[i]),
 
-        FonctionnaliteAccessRapide(),
-
-        // espacementWidget(height: 5),
-        labelWithIcon(icon: HeroIcons.star, label: 'Meilleure suggestion'),
-        StickyHeader(
-          header: StackedQuickBar(context),
-          content: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: StaggeredGrid.count(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 12,
-              children: [
-                for (var i = 0; i < allProduits.length; i++)
-                  ProduitCardView(context, produit: allProduits[i]),
-              ],
-            ),
+                    espacementWidget(height: 50),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        espacementWidget(height: 20),
-        noMoreProduit(),
       ],
     );
   }
@@ -299,8 +330,10 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
+                espacementWidget(width: 10),
                 QuickBarItem(
                   title: 'Nouveaute',
+                  backGround: PRIMARY,
                   icon: HeroIcons.star,
                   press: () => {},
                 ),
@@ -325,6 +358,7 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
 
   GestureDetector QuickBarItem({
     String title = '',
+    Color? backGround = Colors.white,
     HeroIcons icon = HeroIcons.questionMarkCircle,
     Function()? press,
   }) {
@@ -333,21 +367,28 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          color: WHITE,
-          borderRadius: BorderRadius.circular(100),
+          color: backGround == Colors.white ? WHITE : backGround,
+          borderRadius: BorderRadius.circular(4),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 8),
           child: Row(
             children: [
-              HeroIcon(icon, size: 13, color: PRIMARY),
+              HeroIcon(
+                icon,
+                size: 13,
+                color: backGround != Colors.white ? WHITE : PRIMARY,
+              ),
               espacementWidget(width: 10),
               customText(
                 title,
                 softWrap: true,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: PRIMARY),
+                style: TextStyle(
+                  fontSize: 9,
+                  color: backGround != Colors.white ? WHITE : PRIMARY,
+                ),
               ),
             ],
           ),
@@ -471,33 +512,22 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
 
   //  RAPID FEATURE
 
-  Wrap FonctionnaliteAccessRapide() {
-    return Wrap(
+  Row FonctionnaliteAccessRapide() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         FonctionnaliteAccessRapideItem(
-          HeroIcons.heart,
-          'Mes favoris',
-          Colors.black,
-          () {
-            CustomPageRoute(CompteFavoris(), context);
-          },
-        ),
-        FonctionnaliteAccessRapideItem(
-          HeroIcons.truck,
-          'Mes comandes',
-          Colors.black,
-          () {
-            CustomPageRoute(
-              TabMesCommandesScreen(initialIndex: 0, canReturn: true),
-              context,
-            );
-          },
-        ),
-        FonctionnaliteAccessRapideItem(
           HeroIcons.gift,
-          'Faire un Cadeau',
+          'Offir un Cadeau',
           Colors.black,
           () {},
+        ),
+        Container(
+          height: 30,
+          width: 1,
+          decoration: BoxDecoration(
+            border: BoxBorder.all(color: PRIMARY.withAlpha(100), width: 1),
+          ),
         ),
         FonctionnaliteAccessRapideItem(
           HeroIcons.users,

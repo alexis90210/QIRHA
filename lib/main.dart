@@ -4,8 +4,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
-import 'package:carousel_slider/carousel_controller.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:glass/glass.dart';
@@ -17,7 +15,6 @@ import 'package:qirha/api/services.dart';
 import 'package:qirha/api/shared_preferences.dart';
 import 'package:qirha/main/tabs/tabLayout.dart';
 import 'package:qirha/model/all_model.dart';
-import 'package:qirha/res/images.dart';
 import 'package:qirha/widgets/image_scanner_simulator.dart';
 import 'package:qirha/main/bottom_nav/tab_categorie.dart';
 import 'package:qirha/main/bottom_nav/tab_mes_commandes.dart';
@@ -70,9 +67,9 @@ class MyApp extends StatelessWidget {
       title: 'Qirha',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: PRIMARY),
+        colorScheme: ColorScheme.fromSeed(seedColor: GREEN.withAlpha(200)),
         useMaterial3: true,
-        fontFamily: 'Roboto', // 'Lato',
+        fontFamily: 'Lato', // 'Roboto', //
       ),
       home: const HeroIconTheme(
         style: HeroIconStyle.outline,
@@ -88,7 +85,8 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _MyHomePageState extends State<MyHomePage>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   int nbCommandes = 0;
   int totalCart = 0;
@@ -96,6 +94,7 @@ class _MyHomePageState extends State<MyHomePage> {
   late String? utilisateur_id;
 
   late List<Widget> tabBottomNav;
+  late TabController _tabController;
 
   void _onTabTapped(int int) {
     setState(() {
@@ -110,6 +109,8 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Tab> tabs = <Tab>[];
 
   List<Widget> tabViews = const <Widget>[];
+
+  Color? backgroundColor = Colors.transparent;
 
   getMainCategorie() async {
     var main_categorie = await ApiServices().getMainCategorie();
@@ -224,6 +225,8 @@ class _MyHomePageState extends State<MyHomePage> {
 
     utilisateur_id = prefs.getString('utilisateur_id');
 
+    _tabController = TabController(length: tabs.length, vsync: this);
+
     tabBottomNav = [
       const Center(),
       const TabCategorieScreen(),
@@ -260,49 +263,92 @@ class _MyHomePageState extends State<MyHomePage> {
           return shouldPop!;
         },
         child: Scaffold(
-          // backgroundColor: GREY,
+          backgroundColor: WHITE.withAlpha(250),
           // appBar: _currentIndex == 0 ? MyAppBar(context, tabs: tabs) : null,
           bottomNavigationBar: BottomNavigationBar(
+            backgroundColor: WHITE,
             currentIndex: _currentIndex,
             onTap: _onTabTapped,
             items: _bottomNavigationItems,
+            selectedLabelStyle: TextStyle(fontSize: 10),
+            unselectedLabelStyle: TextStyle(fontSize: 10),
             type: BottomNavigationBarType.fixed,
             selectedFontSize: 12,
           ),
           body: IconTheme(
             data: const IconThemeData(color: Colors.black),
-            child: _currentIndex == 0
-                ? Stack(
-                    children: [
-                      TabBarView(children: tabViews),
+            child:
+                // _currentIndex == 0
+                //     ?
+                Stack(
+                  children: [
+                    NotificationListener<ScrollNotification>(
+                      onNotification: (ScrollNotification notification) {
+                        if (notification.metrics.axis == Axis.vertical) {
+                          double currentPixels = notification.metrics.pixels;
 
-                      Column(
-                        children: [
-                          MyAppBar(context),
-                          Container(
-                            color: Colors.transparent,
-                            height: 40,
-                            child: Scrollbar(
-                              child: TabBar(
-                                isScrollable: true,
-                                tabs: tabs,
+                          print(currentPixels);
+                          if (currentPixels == 0.0) {
+                            setState(() {
+                              backgroundColor = Colors.transparent;
+                            });
+                          } else if (currentPixels > 140) {
+                            setState(() {
+                              backgroundColor = WHITE;
+                            });
+                          }
+                        }
 
-                                labelStyle: TextStyle(
-                                  fontSize: 13,
-                                  color: WHITE,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                unselectedLabelColor: WHITE.withAlpha(210),
-                                tabAlignment: TabAlignment.start,
-                                dividerColor: Colors.transparent,
+                        return false;
+                      },
+                      child: TabBarView(children: tabViews),
+                    ),
+
+                    Column(
+                      children: [
+                        MyAppBar(
+                          context,
+                          isScrolling: false,
+                          backgroundColor: backgroundColor,
+                        ),
+                        Container(
+                          color: backgroundColor,
+                          height: 35,
+                          child: Scrollbar(
+                            child: TabBar(
+                              indicatorColor:
+                                  backgroundColor == Colors.transparent
+                                  ? WHITE
+                                  : DARK,
+                              physics: ScrollPhysics(
+                                parent: BouncingScrollPhysics(),
                               ),
+                              isScrollable: true,
+                              tabs: tabs,
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                color: backgroundColor == Colors.transparent
+                                    ? WHITE
+                                    : DARK,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              unselectedLabelColor:
+                                  (backgroundColor == Colors.transparent
+                                          ? WHITE
+                                          : DARK)
+                                      .withAlpha(210),
+                              tabAlignment: TabAlignment.start,
+                              dividerColor: backgroundColor == WHITE
+                                  ? DARK.withAlpha(100)
+                                  : Colors.transparent,
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  )
-                : tabBottomNav[_currentIndex],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+            // : tabBottomNav[_currentIndex],
           ),
         ),
       ),

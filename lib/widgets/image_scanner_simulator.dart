@@ -152,7 +152,6 @@ class _ImageScannerSimulatorState extends State<ImageScannerSimulator> {
                           ),
                         ),
                         espacementWidget(height: 50),
-                        noMoreProduit(),
                       ],
                     ),
                   ),

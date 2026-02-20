@@ -297,12 +297,7 @@ class _BazardHomeItemState extends State<BazardHomeItem> {
                 mainAxisSpacing: 12,
                 children: [
                   for (var i = 0; i < bazardProduits.length; i++)
-                    BazardRapidItem(
-                      context,
-                      reduction: true,
-                      produit: bazardProduits[i],
-                      margin: 2,
-                    ),
+                    ProduitCardView(context, produit: bazardProduits[i]),
                 ],
               ),
             ),
@@ -373,12 +368,7 @@ class _BazardToutProduitState extends State<BazardToutProduit> {
                 mainAxisSpacing: 12,
                 children: [
                   for (var i = 0; i < bazardProduits.length; i++)
-                    BazardRapidItem(
-                      context,
-                      reduction: true,
-                      produit: bazardProduits[i],
-                      margin: 2,
-                    ),
+                    ProduitCardView(context, produit: bazardProduits[i]),
                 ],
               ),
             ),

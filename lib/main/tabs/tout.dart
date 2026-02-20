@@ -356,47 +356,6 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
     );
   }
 
-  GestureDetector QuickBarItem({
-    String title = '',
-    Color? backGround = Colors.white,
-    HeroIcons icon = HeroIcons.questionMarkCircle,
-    Function()? press,
-  }) {
-    return GestureDetector(
-      onTap: press,
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(
-          color: backGround == Colors.white ? WHITE : backGround,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 8),
-          child: Row(
-            children: [
-              HeroIcon(
-                icon,
-                size: 13,
-                color: backGround != Colors.white ? WHITE : PRIMARY,
-              ),
-              espacementWidget(width: 10),
-              customText(
-                title,
-                softWrap: true,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 9,
-                  color: backGround != Colors.white ? WHITE : PRIMARY,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   // Countdown
   Row CustomHourCountdown() {
     return Row(
@@ -451,65 +410,6 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
     );
   }
 
-  //  BAZARD RAPID
-
-  GestureDetector ProduitsEnReduction() {
-    return GestureDetector(
-      onTap: () => CustomPageRoute(AllProduitBazardPage(), context),
-      child: Column(
-        children: [
-          espacementWidget(height: 15),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    HeroIcon(
-                      HeroIcons.bolt,
-                      size: 20,
-                      color: PRIMARY,
-                      style: HeroIconStyle.solid,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: customText(
-                        'Bazard rapide',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                CustomHourCountdown(),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 290,
-            child: Padding(
-              padding: const EdgeInsets.all(5.0),
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: ListProduitEnReduction.length,
-                itemBuilder: (BuildContext context, int i) {
-                  return BazardRapidItem(
-                    context,
-                    reduction: true,
-                    produit: ListProduitEnReduction[i],
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   //  RAPID FEATURE
 
   Row FonctionnaliteAccessRapide() {
@@ -518,7 +418,7 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
       children: [
         FonctionnaliteAccessRapideItem(
           HeroIcons.gift,
-          'Offir un Cadeau',
+          'Offrir un Cadeau',
           Colors.black,
           () {},
         ),
@@ -531,7 +431,7 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
         ),
         FonctionnaliteAccessRapideItem(
           HeroIcons.users,
-          'Parrainez un ami',
+          'Parrainer un ami',
           Colors.black,
           () {},
         ),

@@ -756,123 +756,6 @@ Padding customAppSearchBar(BuildContext context) {
   );
 }
 
-Container BazardRapidItem(
-  BuildContext context, {
-  required ProduitModel produit,
-  double margin = 5,
-  required bool reduction,
-}) {
-  return Container(
-    margin: EdgeInsets.all(margin),
-    child: GestureDetector(
-      onTap: () => CustomPageRoute(DetailProduit(produit: produit), context),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                SizedBox(
-                  height: 200,
-                  width: 170,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: FadeInImage.assetNetwork(
-                      placeholder: placeholder,
-                      image: produit.url_image?.isNotEmpty == true
-                          ? produit.url_image!
-                          : demoPic,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          customText(
-                            formatMoney(produit.prix_promo?.toString() ?? '0'),
-                            style: TextStyle(
-                              color: PRIMARY,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          espacementWidget(width: 5),
-                          customText(
-                            formatMoney(
-                              produit.prix_minimum?.toString() ?? '0',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.normal,
-                              decoration: TextDecoration.lineThrough,
-                              decorationThickness: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
-                      espacementWidget(width: 5, height: 0),
-                      SizedBox(
-                        width: 120,
-                        child: customText(
-                          produit.nom ?? '',
-                          maxLines: 2,
-                          softWrap: true,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            Positioned(
-              top: 0,
-              left: 0,
-              child: ClipRRect(
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(0),
-                  topLeft: Radius.circular(8),
-                  bottomLeft: Radius.circular(0),
-                  bottomRight: Radius.circular(8),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(color: PRIMARY),
-                  padding: EdgeInsets.all(8),
-                  child: Row(
-                    children: [
-                      HeroIcon(HeroIcons.bolt, size: 12, color: WHITE),
-                      espacementWidget(width: 5),
-                      customText(
-                        '-${((produit.taux_reduction ?? 0) * 100).toStringAsFixed(0)}%',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: WHITE,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 FonctionnaliteAccessRapideItem(
   HeroIcons icon,
   String text,
@@ -1178,6 +1061,47 @@ Container cardStatus({
         espacementWidget(width: 4),
         customText(label, style: TextStyle(fontSize: 8, color: color)),
       ],
+    ),
+  );
+}
+
+GestureDetector QuickBarItem({
+  String title = '',
+  Color? backGround = Colors.white,
+  HeroIcons icon = HeroIcons.questionMarkCircle,
+  Function()? press,
+}) {
+  return GestureDetector(
+    onTap: press,
+    child: Container(
+      margin: EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: backGround == Colors.white ? WHITE : backGround,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 8),
+        child: Row(
+          children: [
+            HeroIcon(
+              icon,
+              size: 13,
+              color: backGround != Colors.white ? WHITE : PRIMARY,
+            ),
+            espacementWidget(width: 10),
+            customText(
+              title,
+              softWrap: true,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9,
+                color: backGround != Colors.white ? WHITE : PRIMARY,
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

@@ -4,8 +4,10 @@ import 'package:carousel_slider/carousel_controller.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:heroicons/heroicons.dart';
 import 'package:qirha/functions/util_functions.dart';
 import 'package:qirha/model/all_model.dart';
+import 'package:qirha/res/constantes.dart';
 import 'package:qirha/res/images.dart';
 import 'package:sticky_headers/sticky_headers/widget.dart';
 import 'package:qirha/api/services.dart';
@@ -165,19 +167,103 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
 
                     Transform.translate(
                       offset: Offset(1, -4),
-                      child: StickyHeader(
-                        header: Container(
-                          width: MediaQuery.of(context).size.width,
+                      child: Container(
+                        width: MediaQuery.of(context).size.width,
+                        decoration: BoxDecoration(
                           color: WHITE,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [groupeCategorie()],
-                          ),
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
                         ),
-                        content: Column(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            espacementWidget(height: 10),
-                            produitView(context),
+                            espacementWidget(height: 8),
+                            Container(
+                              height: allGroupeByMainCategorie.length < 6
+                                  ? 91
+                                  : 198,
+                              padding: EdgeInsets.only(top: 10, bottom: 5),
+                              decoration: BoxDecoration(color: WHITE),
+                              child: GridView.builder(
+                                scrollDirection: Axis.horizontal,
+                                physics: BouncingScrollPhysics(),
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount:
+                                          allGroupeByMainCategorie.length < 6
+                                          ? 1
+                                          : 2,
+                                    ),
+                                itemCount: allGroupeByMainCategorie.length,
+                                itemBuilder: (context, index) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      getProduitOfMainCategorie(
+                                        groupe_id:
+                                            allGroupeByMainCategorie[index].id,
+                                      );
+                                    },
+                                    child: Column(
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadiusGeometry.circular(10),
+                                          child: SizedBox(
+                                            width: 43,
+                                            child: FadeInImage.assetNetwork(
+                                              placeholder: placeholder,
+                                              image: pic,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.all(3),
+                                          child: customCenterText(
+                                            allGroupeByMainCategorie[index]
+                                                .groupe
+                                                .toString(),
+                                            textAlign: TextAlign.center,
+                                            overflow: TextOverflow.ellipsis,
+                                            maxLines: 2,
+                                            softWrap: true,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: DARK,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+
+                            espacementWidget(height: 5),
+                            Container(
+                              color: GREY.withAlpha(130),
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    margin: EdgeInsets.only(left: 10),
+                                    width: 130,
+                                    child: QuickBarItem(
+                                      title: 'Charger tout',
+                                      icon: HeroIcons.listBullet,
+                                      press: () {
+                                        getProduitOfMainCategorie();
+                                      },
+                                    ),
+                                  ),
+
+                                  espacementWidget(height: 8),
+                                  produitView(context),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -211,83 +297,6 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
         ),
         espacementWidget(height: 50),
       ],
-    );
-  }
-
-  SingleChildScrollView groupeCategorie() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-
-      child: Container(
-        margin: const EdgeInsets.only(top: 15, bottom: 15),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onTap: () {
-                getProduitOfMainCategorie();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 2.0,
-                  horizontal: 4,
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border(right: BorderSide(width: 1)),
-                  ),
-                  width: 55,
-                  child: customCenterText(
-                    "Tout",
-                    softWrap: true,
-                    maxLines: 3,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: DARK, fontSize: 12),
-                  ),
-                ),
-              ),
-            ),
-
-            for (
-              var index = 0;
-              index < allGroupeByMainCategorie.length;
-              index++
-            )
-              GestureDetector(
-                onTap: () {
-                  getProduitOfMainCategorie(
-                    groupe_id: allGroupeByMainCategorie[index].id,
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 5,
-                    horizontal: 6,
-                  ),
-                  child: Container(
-                    width: 70,
-                    padding: const EdgeInsets.only(right: 8),
-                    decoration: BoxDecoration(
-                      border: index != allGroupeByMainCategorie.length - 1
-                          ? Border(right: BorderSide(width: 1))
-                          : null,
-                    ),
-                    child: customCenterText(
-                      allGroupeByMainCategorie[index].groupe.toString(),
-                      softWrap: true,
-                      maxLines: 4,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: DARK, fontSize: 12),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 

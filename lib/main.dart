@@ -181,7 +181,7 @@ class _MyHomePageState extends State<MyHomePage>
           label: 'Acceuil',
         ),
         const BottomNavigationBarItem(
-          icon: HeroIcon(HeroIcons.shoppingBag),
+          icon: HeroIcon(HeroIcons.listBullet),
           label: 'Categorie',
         ),
         BottomNavigationBarItem(
@@ -192,7 +192,7 @@ class _MyHomePageState extends State<MyHomePage>
               padding: const EdgeInsets.symmetric(horizontal: 1),
               child: Text('$nbCommandes', style: const TextStyle(fontSize: 6)),
             ),
-            child: const HeroIcon(HeroIcons.sparkles),
+            child: const HeroIcon(HeroIcons.shoppingBag),
           ),
           label: 'Commandes',
         ),
@@ -263,8 +263,7 @@ class _MyHomePageState extends State<MyHomePage>
           return shouldPop!;
         },
         child: Scaffold(
-          backgroundColor: WHITE.withAlpha(250),
-          // appBar: _currentIndex == 0 ? MyAppBar(context, tabs: tabs) : null,
+          backgroundColor: GREY,
           bottomNavigationBar: BottomNavigationBar(
             backgroundColor: WHITE,
             currentIndex: _currentIndex,
@@ -278,77 +277,112 @@ class _MyHomePageState extends State<MyHomePage>
           body: IconTheme(
             data: const IconThemeData(color: Colors.black),
             child:
-                // _currentIndex == 0
-                //     ?
-                Stack(
-                  children: [
-                    NotificationListener<ScrollNotification>(
-                      onNotification: (ScrollNotification notification) {
-                        if (notification.metrics.axis == Axis.vertical) {
-                          double currentPixels = notification.metrics.pixels;
+                _currentIndex ==
+                    0 // 0 => center widget (comme placeholder)
+                ? Stack(
+                    children: [
+                      NotificationListener<ScrollNotification>(
+                        onNotification: (ScrollNotification notification) {
+                          if (notification.metrics.axis == Axis.vertical) {
+                            double currentPixels = notification.metrics.pixels;
 
-                          print(currentPixels);
-                          if (currentPixels == 0.0) {
-                            setState(() {
-                              backgroundColor = Colors.transparent;
-                            });
-                          } else if (currentPixels > 140) {
-                            setState(() {
-                              backgroundColor = WHITE;
-                            });
+                            print(currentPixels);
+                            if (currentPixels == 0.0) {
+                              setState(() {
+                                backgroundColor = Colors.transparent;
+                              });
+                            } else if (currentPixels > 140) {
+                              setState(() {
+                                backgroundColor = WHITE;
+                              });
+                            }
                           }
-                        }
 
-                        return false;
-                      },
-                      child: TabBarView(children: tabViews),
-                    ),
+                          return false;
+                        },
+                        child: TabBarView(children: tabViews),
+                      ),
 
-                    Column(
-                      children: [
-                        MyAppBar(
-                          context,
-                          isScrolling: false,
-                          backgroundColor: backgroundColor,
-                        ),
-                        Container(
-                          color: backgroundColor,
-                          height: 35,
-                          child: Scrollbar(
-                            child: TabBar(
-                              indicatorColor:
-                                  backgroundColor == Colors.transparent
-                                  ? WHITE
-                                  : DARK,
-                              physics: ScrollPhysics(
-                                parent: BouncingScrollPhysics(),
-                              ),
-                              isScrollable: true,
-                              tabs: tabs,
-                              labelStyle: TextStyle(
-                                fontSize: 12,
-                                color: backgroundColor == Colors.transparent
-                                    ? WHITE
-                                    : DARK,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              unselectedLabelColor:
-                                  (backgroundColor == Colors.transparent
+                      Column(
+                        children: [
+                          MyAppBar(
+                            context,
+                            isScrolling: false,
+                            backgroundColor: backgroundColor,
+                          ),
+                          Container(
+                            color: backgroundColor,
+                            height: 35,
+                            child: Scrollbar(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: TabBar(
+                                      labelPadding: EdgeInsets.symmetric(
+                                        horizontal: 9,
+                                      ),
+                                      indicatorColor:
+                                          backgroundColor == Colors.transparent
                                           ? WHITE
-                                          : DARK)
-                                      .withAlpha(210),
-                              tabAlignment: TabAlignment.start,
-                              dividerColor: backgroundColor == WHITE
-                                  ? DARK.withAlpha(100)
-                                  : Colors.transparent,
+                                          : DARK,
+                                      physics: ScrollPhysics(
+                                        parent: BouncingScrollPhysics(),
+                                      ),
+                                      isScrollable: true,
+                                      tabs: tabs,
+                                      labelStyle: TextStyle(
+                                        fontSize: 12,
+                                        color:
+                                            backgroundColor ==
+                                                Colors.transparent
+                                            ? WHITE
+                                            : DARK,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      unselectedLabelColor:
+                                          (backgroundColor == Colors.transparent
+                                                  ? WHITE
+                                                  : DARK)
+                                              .withAlpha(210),
+                                      tabAlignment: TabAlignment.start,
+                                      dividerColor: backgroundColor == WHITE
+                                          ? DARK.withAlpha(100)
+                                          : Colors.transparent,
+                                    ),
+                                  ),
+
+                                  GestureDetector(
+                                    onTap: () => CustomPageRoute(
+                                      TabCategorieScreen(),
+                                      context,
+                                    ),
+                                    child: Container(
+                                      width: 40,
+                                      height: 40,
+                                      color:
+                                          backgroundColor == Colors.transparent
+                                          ? backgroundColor
+                                          : WHITE,
+
+                                      child: HeroIcon(
+                                        HeroIcons.listBullet,
+                                        color:
+                                            (backgroundColor ==
+                                                Colors.transparent
+                                            ? WHITE
+                                            : DARK),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-            // : tabBottomNav[_currentIndex],
+                        ],
+                      ),
+                    ],
+                  )
+                : tabBottomNav[_currentIndex],
           ),
         ),
       ),

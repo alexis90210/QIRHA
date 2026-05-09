@@ -34,7 +34,6 @@ class _AuthentificationScreenState extends State<AuthentificationScreen> {
     text: '',
   );
 
-  //login
   loginProcess(BuildContext context) {
     if (emailControllerLogin.text.isNotEmpty &&
         passwordControllerLogin.text.isNotEmpty) {
@@ -88,7 +87,6 @@ class _AuthentificationScreenState extends State<AuthentificationScreen> {
     );
   }
 
-  // Login
   Widget login() {
     return SingleChildScrollView(
       child: Form(
@@ -137,7 +135,6 @@ class _AuthentificationScreenState extends State<AuthentificationScreen> {
     );
   }
 
-  // Inscription
   Widget inscription() {
     return SingleChildScrollView(
       child: Form(

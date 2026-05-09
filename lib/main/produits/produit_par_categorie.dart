@@ -2,15 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:heroicons/heroicons.dart';
+import 'package:qirha/functions/util_functions.dart';
 
-import 'package:sticky_headers/sticky_headers/widget.dart';
 import 'package:qirha/api/services.dart';
-import 'package:qirha/widgets/cart_widget.dart';
-import 'package:qirha/main/recherche/search.dart';
 import 'package:qirha/model/all_model.dart';
-import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
+import 'package:qirha/widgets/app_bars.dart';
 
 class ProduitParCategorie extends StatefulWidget {
   const ProduitParCategorie({
@@ -26,9 +23,6 @@ class ProduitParCategorie extends StatefulWidget {
 
 class _ProduitParCategorieState extends State<ProduitParCategorie>
     with TickerProviderStateMixin {
-  final ScrollController _mainScrollController = ScrollController();
-  double currentScrollPosition = 0;
-
   String currentTitle = '';
 
   List<ProduitModel> allProduits = <ProduitModel>[];
@@ -50,14 +44,15 @@ class _ProduitParCategorieState extends State<ProduitParCategorie>
             status: produit['status'],
             description: produit['description'],
             est_en_promo: produit['est_en_promo'],
-            taux_reduction: (produit['taux_reduction'] as num?)?.toDouble(),
-            prix_promo: (produit['prix_promo'] as num?)?.toDouble(),
-            prix_minimum: (produit['prix_minimum'] as num?)?.toDouble(),
+            taux_reduction: parseDouble(produit['taux_reduction']),
+            prix_promo: parseDouble(produit['prix_promo']),
+            prix_minimum: parseDouble(produit['prix_minimum']),
             cree_le: produit['cree_le'],
             date_fin: produit['date_fin'],
             fournisseur_id: produit['fournisseur_id'].toString(),
             nom_fournisseur: produit['nom_fournisseur'],
             produit_id: produit['produit_id'].toString(),
+            prix_produit_id: produit['prix_produit_id'].toString(),
           ),
         );
       });
@@ -66,7 +61,6 @@ class _ProduitParCategorieState extends State<ProduitParCategorie>
 
   @override
   void initState() {
-    currentScrollPosition = 0;
     super.initState();
 
     // Produit of categorie [params]
@@ -79,85 +73,27 @@ class _ProduitParCategorieState extends State<ProduitParCategorie>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GREY,
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
-      floatingActionButton: currentScrollPosition > 100
-          ? FloatingActionButton(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(100),
-              ),
-              backgroundColor: WHITE,
-              onPressed: () {
-                _mainScrollController.animateTo(
-                  0,
-                  curve: Curves.ease,
-                  duration: const Duration(seconds: 1),
-                );
-              },
-              child: const HeroIcon(HeroIcons.arrowUp),
-            )
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      appBar: PreferredSize(
-        preferredSize: MediaQuery.of(context).size,
-        child: const Row(),
-      ),
+      backgroundColor: Colors.white.withAlpha(240),
       body: IconTheme(
         data: const IconThemeData(color: Colors.black),
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.metrics.pixels > 100) {
-              setState(() {
-                currentScrollPosition = notification.metrics.pixels;
-              });
-            } else {
-              setState(() {
-                currentScrollPosition = 0;
-              });
-            }
-            return false;
-          },
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SpacerHeight(height: 35),
-              Container(
-                color: WHITE,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 13,
-                    horizontal: 10,
-                  ),
-                  child: appBarProduitParCategorie(context),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MyAppBar(context, canReturn: true, backgroundColor: Colors.white),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    espacementWidget(height: 10),
+                    produitView(context),
+                  ],
                 ),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _mainScrollController,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      StickyHeader(
-                        header: Container(
-                          width: MediaQuery.of(context).size.width,
-                          color: WHITE,
-                          child: Column(children: []),
-                        ),
-                        content: Column(
-                          children: [
-                            espacementWidget(height: 10),
-                            produitView(context),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -182,60 +118,6 @@ class _ProduitParCategorieState extends State<ProduitParCategorie>
         ),
         espacementWidget(height: 50),
       ],
-    );
-  }
-
-  //////////////////////////////////////////////////////
-  ////         WIDGET FUNCTION SIDE                  ///
-  //////////////////////////////////////////////////////
-
-  Row appBarProduitParCategorie(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const HeroIcon(HeroIcons.chevronLeft, size: 25),
-            ),
-            espacementWidget(width: 20),
-            customText(
-              currentTitle.length > 23
-                  ? '${currentTitle.substring(0, 23)}...'
-                  : currentTitle,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: DARK,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            appBarActionIconItem(
-              route: const SearchBarScreen(),
-              icon: HeroIcons.magnifyingGlass,
-            ),
-            espacementWidget(width: 8),
-            MyCartWidget(size: 24, color: DARK),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget appBarActionIconItem({
-    required Widget route,
-    required HeroIcons icon,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8),
-      child: GestureDetector(
-        onTap: () => CustomPageRoute(route, context),
-        child: HeroIcon(icon, size: 25),
-      ),
     );
   }
 }

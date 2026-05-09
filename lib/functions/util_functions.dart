@@ -133,32 +133,8 @@ void downloadFile(String url) async {
     var dir = await getTemporaryDirectory();
     String savePath = "${dir.path}/downloaded_file.pdf";
 
-    await dio.download(
-      url,
-      savePath,
-      onReceiveProgress: (received, total) {
-        if (total != -1) {
-          print("${(received / total * 100).toStringAsFixed(0)}%");
-        }
-      },
-    );
-
-    print("Download complete");
+    await dio.download(url, savePath);
   } catch (e) {
-    print("Error during download: $e");
+    // ignore download errors silently
   }
-}
-
-String _formatDouble(double value) {
-  //this also rounds (so 0.8999999999999999 becomes '0.9000')
-  var verbose = value.toStringAsFixed(4);
-  var trimmed = verbose;
-  //trim all trailing 0's after the decimal point (and the decimal point if applicable)
-  for (var i = verbose.length - 1; i > 0; i--) {
-    if (trimmed[i] != '0' && trimmed[i] != '.' || !trimmed.contains('.')) {
-      break;
-    }
-    trimmed = trimmed.substring(0, i);
-  }
-  return trimmed;
 }

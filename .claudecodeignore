@@ -1,0 +1,32 @@
+# Dépendances et builds
+.dart_tool/
+build/
+.packages
+.pub-cache/
+.pub/
+
+# Fichiers générés (Code Generation)
+# Optionnel : excluez-les si vous voulez que Claude se concentre sur votre code source
+*.freezed.dart
+*.g.dart
+
+# Plateformes spécifiques (souvent trop verbeuses)
+android/
+ios/
+linux/
+macos/
+windows/
+web/
+
+# Assets volumineux
+assets/
+screenshots/
+fonts/
+keystore/
+images/
+
+# IDE et configuration système
+.idea/
+.vscode/
+*.iml
+.DS_Store

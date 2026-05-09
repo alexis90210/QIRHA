@@ -33,12 +33,6 @@ class _TextInputWidgetState extends State<TextInputWidget> {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Padding(
-        //   padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-        //   child: customText(widget.labelText,
-        //       style: TextStyle(
-        //           fontSize: 13, color: DARK, fontWeight: FontWeight.bold)),
-        // ),
         Container(
           padding: const EdgeInsets.only(
             left: 10,

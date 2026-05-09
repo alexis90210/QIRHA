@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:qirha/functions/util_functions.dart';
+import 'package:qirha/main/produits/produit_par_groupe.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/constantes.dart';
 import 'package:qirha/res/images.dart';
-import 'package:sticky_headers/sticky_headers/widget.dart';
 import 'package:qirha/api/services.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
@@ -58,7 +58,6 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
         widget.mainCategorie.main_categorie_id,
       );
     } else {
-      print("THIS GROUPE : $groupe_id");
       produits = await ApiServices().getProduitOfGroupe(groupe_id);
     }
 
@@ -197,9 +196,13 @@ class _TabLayoutState extends State<TabLayout> with TickerProviderStateMixin {
                                 itemBuilder: (context, index) {
                                   return GestureDetector(
                                     onTap: () {
-                                      getProduitOfMainCategorie(
-                                        groupe_id:
-                                            allGroupeByMainCategorie[index].id,
+                                      CustomPageRoute(
+                                        ProduitParGroupe(
+                                          groupe:
+                                              allGroupeByMainCategorie[index],
+                                          typeView: 'DEFAULT',
+                                        ),
+                                        context,
                                       );
                                     },
                                     child: Column(

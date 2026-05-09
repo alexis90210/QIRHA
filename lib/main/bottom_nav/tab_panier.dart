@@ -95,9 +95,7 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
       prix_produit_id: article['prix_produit_id'].toString(),
     );
 
-    var reponse = await ApiServices().addPanierItem(utilisateur_id, panierItem);
-
-    print(reponse);
+    await ApiServices().addPanierItem(utilisateur_id, panierItem);
   }
 
   late String? utilisateur_id;
@@ -132,8 +130,6 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
       panierItems: cartProduit,
     );
 
-    print("CREER COMMANDE : $reponse");
-
     if (reponse['status'] == 'error') {
       CustomAlertDialog.showCustomAlert(
         context: context,
@@ -157,10 +153,7 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
 
   // delete panier item
   deletePanierItem(article) async {
-    var reponse = await ApiServices().deletePanierItem(utilisateur_id, article);
-
-    print("DELETE FROM PANIER REPONSE : $reponse");
-
+    await ApiServices().deletePanierItem(utilisateur_id, article);
     await onRefreshPanierContent();
   }
 
@@ -251,16 +244,7 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
                                 height: 40,
                                 width: MediaQuery.of(context).size.width,
                                 child: MyButtonWidget(
-                                  onPressed: () => {
-                                    // CustomPageRoute(
-                                    //   PaiementCommandePage(
-                                    //     panier: cartProduit,
-                                    //     sousTotal: prixTotalPanier,
-                                    //   ),
-                                    //   context,
-                                    // ),
-                                    submitCommande(),
-                                  },
+                                  onPressed: submitCommande,
                                   label: 'VALIDER LE PANIER',
                                   bgColor: PRIMARY,
                                   labelColor: WHITE,
@@ -489,10 +473,6 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
             'Votre panier est vide',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          // customText(
-          //   'Connectez-vous pour consulter votre panier',
-          //   style: const TextStyle(fontSize: 12),
-          // ),
           espacementWidget(height: 10),
           Padding(
             padding: const EdgeInsets.all(15),
@@ -515,19 +495,6 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
                     ),
                   ),
                 ),
-                // Container(
-                //   margin: const EdgeInsets.symmetric(horizontal: 5),
-                //   color: PRIMARY,
-                //   padding: const EdgeInsets.all(6),
-                //   child: customText(
-                //     'Me connecter',
-                //     style: TextStyle(
-                //       fontSize: 14,
-                //       fontWeight: FontWeight.bold,
-                //       color: WHITE,
-                //     ),
-                //   ),
-                // ),
               ],
             ),
           ),

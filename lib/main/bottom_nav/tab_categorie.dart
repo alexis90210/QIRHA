@@ -8,6 +8,7 @@ import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/constantes.dart';
 import 'package:qirha/res/utils.dart';
+import 'package:qirha/widgets/app_bars.dart';
 import 'package:qirha/widgets/empty/no_categories.dart';
 
 class TabCategorieScreen extends StatefulWidget {
@@ -19,14 +20,12 @@ class TabCategorieScreen extends StatefulWidget {
 
 class _TabCategorieScreenState extends State<TabCategorieScreen> {
   late int _currentMainCategorieIndexPage;
-  bool? isLoading;
 
   final List<MainCategorieModel> main_categories = <MainCategorieModel>[];
 
   getMainCategorie() async {
     var main_categorie = await ApiServices().getMainCategorie();
 
-    print(main_categorie);
     main_categorie.forEach((main) {
       setState(() {
         main_categories.add(
@@ -55,8 +54,7 @@ class _TabCategorieScreenState extends State<TabCategorieScreen> {
         data: const IconThemeData(color: Colors.black),
         child: Column(
           children: [
-            espacementWidget(height: 30),
-            customAppSearchBar(context),
+            MyAppBar(context, canReturn: false, backgroundColor: Colors.white),
             (main_categories.isNotEmpty)
                 ? Expanded(
                     child: Row(

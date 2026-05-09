@@ -9,11 +9,8 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:qirha/functions/util_functions.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/constantes.dart';
-import 'package:qirha/widgets/cart_widget.dart';
-import 'package:qirha/main.dart';
 import 'package:qirha/main/produits/detail_produit.dart';
-import 'package:qirha/main/messagerie/main_screen.dart';
-import 'package:qirha/main/recherche/search.dart';
+import 'package:qirha/main/recherche/search_camera.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/images.dart';
 import 'package:qirha/res/miss_permissions.dart';
@@ -50,7 +47,7 @@ buildSnack(BuildContext context, {String msg = "test"}) {
 }
 
 checkPermissionAndOpenCanera(BuildContext context) async {
-  final PermissionState ps = await PhotoManager.requestPermissionExtend();
+  await PhotoManager.requestPermissionExtend();
 
   const pCamera = Permission.camera;
   const pMicro = Permission.microphone;
@@ -66,29 +63,6 @@ checkPermissionAndOpenCanera(BuildContext context) async {
   } else if (await pMicro.isPermanentlyDenied) {
     await PhotoManager.openSetting();
   }
-
-  print("PHOTO MANAGER HAS ACCESS : ${ps.hasAccess}");
-  print("PHOTO MANAGER IS ATH : ${ps.isAuth}");
-
-  print("//////////////////////////////////////////////////////////");
-
-  print("CAMERA GRANTED : ${await pCamera.status.isGranted}");
-  print("CAMERA DENIED : ${await pCamera.status.isDenied}");
-  print(
-    "CAMERA PERMANANT DENIED : ${await pCamera.status.isPermanentlyDenied}",
-  );
-
-  print("CAMERA PROVISOIRE : ${await pCamera.status.isProvisional}");
-  print("CAMERA LIMITED : ${await pCamera.status.isLimited}");
-  print("CAMERA  : ${await pCamera.status.isRestricted}");
-  print("//////////////////////////////////////////////////////////");
-  print("MICRO GRANTED : ${await pMicro.status.isGranted}");
-  print("MICRO DENIED : ${await pMicro.status.isDenied}");
-  print("MICRO PERMANANT DENIED : ${await pMicro.status.isPermanentlyDenied}");
-
-  print("MICRO PROVISOIRE : ${await pMicro.status.isProvisional}");
-  print("MICRO LIMITED : ${await pMicro.status.isLimited}");
-  print("MICRO  : ${await pMicro.status.isRestricted}");
 
   if (await pCamera.status.isGranted && await pMicro.status.isGranted) {
     // ignore: use_build_context_synchronously
@@ -279,121 +253,103 @@ customNetWorkImage({
 Column ProduitDetailView({ProduitModel? produit}) {
   return Column(
     children: [
-      ClipRRect(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(8),
-          topRight: Radius.circular(8),
-          bottomLeft: Radius.circular(4),
-          bottomRight: Radius.circular(4),
-        ),
-        child: SizedBox(
-          height: 250,
-          child: FadeInImage.assetNetwork(
-            placeholder: placeholder,
-            image: (produit?.url_image?.isEmpty ?? true)
-                ? demoPic
-                : produit!.url_image!,
-            fit: BoxFit.cover,
+      Stack(
+        children: [
+          AspectRatio(
+            aspectRatio: 0.75,
+            child: FadeInImage.assetNetwork(
+              placeholder: placeholder,
+              image: (produit?.url_image?.isEmpty ?? true)
+                  ? demoPic
+                  : produit!.url_image!,
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
+          if (produit?.est_en_promo == true)
+            Positioned(
+              top: 6,
+              left: 6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  color: PRIMARY,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: customCenterText(
+                  '-${((produit?.taux_reduction ?? 0) * 100).toStringAsFixed(0)}%',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.85),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: HeroIcon(HeroIcons.heart, size: 14, color: LIGHT),
+              ),
+            ),
+          ),
+        ],
       ),
       Container(
         color: WHITE,
-
+        padding: const EdgeInsets.all(8),
+        width: double.infinity,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (produit?.est_en_promo == true)
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(5),
-                    margin: const EdgeInsets.only(top: 5, bottom: 5),
-                    decoration: BoxDecoration(color: GREEN.withAlpha(200)),
-                    child: customCenterText(
-                      '- ${((produit?.taux_reduction ?? 0) * 100).toStringAsFixed(0)}%',
-                      style: TextStyle(color: WHITE, fontSize: 9),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.only(
-                      left: 5,
-                      right: 20,
-                      top: 5,
-                      bottom: 5,
-                    ),
-                    margin: const EdgeInsets.only(top: 5, bottom: 5),
-                    decoration: BoxDecoration(
-                      color: DARK.withAlpha(200),
-                      borderRadius: BorderRadius.only(
-                        topRight: Radius.circular(30),
-                      ),
-                    ),
-                    child: customCenterText(
-                      'En reduction',
-                      style: TextStyle(color: WHITE, fontSize: 9),
-                    ),
-                  ),
-                ],
-              ),
-
-            Container(
-              padding: EdgeInsets.only(left: 8, bottom: 8, right: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  produit?.est_en_promo == true
-                      ? Row(
-                          children: [
-                            customText(
-                              formatMoney(
-                                produit?.prix_promo?.toString() ?? '0',
-                              ),
-                              style: TextStyle(
-                                color: PRIMARY,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            espacementWidget(width: 5),
-                            customText(
-                              formatMoney(
-                                produit?.prix_minimum?.toString() ?? '0',
-                              ),
-                              style: const TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.normal,
-                                decoration: TextDecoration.lineThrough,
-                                decorationThickness: 1.0,
-                              ),
-                            ),
-                          ],
-                        )
-                      : Row(
-                          children: [
-                            customText(
-                              formatMoney(
-                                produit?.prix_minimum?.toString() ?? '0',
-                              ),
-                              style: TextStyle(
-                                color: PRIMARY,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
                   customText(
-                    produit?.nom ?? '',
-                    maxLines: 2,
-                    style: const TextStyle(
-                      color: Color.fromARGB(225, 0, 0, 0),
+                    formatMoney(produit?.prix_promo?.toString() ?? '0'),
+                    style: TextStyle(
+                      color: PRIMARY,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  espacementWidget(width: 5),
+                  customText(
+                    formatMoney(produit?.prix_minimum?.toString() ?? '0'),
+                    style: TextStyle(
                       fontSize: 10,
-                      overflow: TextOverflow.ellipsis,
+                      color: LIGHT,
+                      fontWeight: FontWeight.normal,
+                      decoration: TextDecoration.lineThrough,
                     ),
                   ),
                 ],
+              )
+            else
+              customText(
+                formatMoney(produit?.prix_minimum?.toString() ?? '0'),
+                style: TextStyle(
+                  color: PRIMARY,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            const SizedBox(height: 3),
+            customText(
+              produit?.nom ?? '',
+              maxLines: 2,
+              style: TextStyle(
+                color: DARK,
+                fontSize: 11,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -403,15 +359,26 @@ Column ProduitDetailView({ProduitModel? produit}) {
   );
 }
 
-GestureDetector ProduitCardView(
+Widget ProduitCardView(
   BuildContext context, {
   required ProduitModel produit,
 }) {
   return GestureDetector(
     onTap: () => CustomPageRoute(DetailProduit(produit: produit), context),
-    child: ClipRRect(
-      borderRadius: const BorderRadius.all(Radius.circular(8)),
-      child: Container(child: ProduitDetailView(produit: produit)),
+    child: Container(
+      decoration: BoxDecoration(
+        color: WHITE,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ProduitDetailView(produit: produit),
     ),
   );
 }
@@ -486,162 +453,6 @@ Container roundedImageContainer({
   );
 }
 
-AppBar MyAppBar(
-  BuildContext context, {
-  bool isScrolling = false,
-  required Color? backgroundColor,
-}) {
-  return AppBar(
-    backgroundColor: backgroundColor,
-
-    leading: GestureDetector(
-      onTap: () => CustomPageRoute(const MessagerieScreen(), context),
-      child: HeroIcon(
-        HeroIcons.envelope,
-        size: 22,
-        color: backgroundColor != Colors.transparent ? DARK : WHITE,
-      ),
-    ),
-    title: Container(
-      height: 34,
-      decoration: BoxDecoration(
-        color: WHITE,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: backgroundColor == Colors.transparent ? WHITE : DARK,
-          width: 2,
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          GestureDetector(
-            onTap: () {
-              CustomPageRoute(const SearchBarScreen(), context);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 2.0,
-                horizontal: 10,
-              ),
-              child: customText(
-                'Rechercher',
-                style: TextStyle(fontSize: 12, color: DARK),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () => checkPermissionAndOpenCanera(context),
-                child: SizedBox(
-                  width: 50,
-                  height: 40,
-                  child: HeroIcon(HeroIcons.camera, size: 15, color: PRIMARY),
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  CustomPageRoute(const SearchBarScreen(), context);
-                },
-                child: Container(
-                  width: 50,
-                  height: 40,
-                  padding: EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: PRIMARY,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: HeroIcon(
-                      HeroIcons.magnifyingGlass,
-                      size: 15,
-                      color: WHITE,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      GestureDetector(
-        onTap: () {},
-        child: HeroIcon(
-          HeroIcons.heart,
-          size: 22,
-          color: backgroundColor != Colors.transparent ? DARK : WHITE,
-        ),
-      ),
-      espacementWidget(width: 14),
-      MyCartWidget(
-        size: 22,
-        color: backgroundColor != Colors.transparent ? DARK : WHITE,
-      ),
-      espacementWidget(width: 10),
-    ],
-  );
-}
-
-Container simpleSearchBar(BuildContext context) {
-  return Container(
-    height: 45,
-    decoration: BoxDecoration(color: GREY),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: GestureDetector(
-            onTap: () {
-              CustomPageRoute(const SearchBarScreen(), context);
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: customText(
-                'Rechercher',
-                style: TextStyle(fontSize: 16, color: DARK),
-              ),
-            ),
-          ),
-        ),
-        Row(
-          children: [
-            GestureDetector(
-              onTap: () => checkPermissionAndOpenCanera(context),
-              child: const SizedBox(
-                width: 50,
-                height: 45,
-                child: HeroIcon(HeroIcons.camera, size: 20),
-              ),
-            ),
-            GestureDetector(
-              onTap: () {
-                CustomPageRoute(const SearchBarScreen(), context);
-              },
-              child: Container(
-                width: 50,
-                height: 45,
-                decoration: BoxDecoration(color: PRIMARY),
-                child: HeroIcon(
-                  HeroIcons.magnifyingGlass,
-                  size: 20,
-                  color: WHITE,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
 Center customCenterTitle({required String title}) {
   return Center(
     child: Padding(
@@ -690,68 +501,6 @@ GestureDetector customCardCategorie({
           ),
         ),
       ],
-    ),
-  );
-}
-
-Padding customAppSearchBar(BuildContext context) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        height: 42,
-        decoration: BoxDecoration(color: WHITE),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: GestureDetector(
-                onTap: () {
-                  CustomPageRoute(const SearchBarScreen(), context);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14.0,
-                    vertical: 10,
-                  ),
-                  child: customText(
-                    'Habit Homme',
-                    style: TextStyle(fontSize: 12, color: DARK),
-                  ),
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () => checkPermissionAndOpenCanera(context),
-                  child: const SizedBox(
-                    width: 50,
-                    height: 45,
-                    child: HeroIcon(HeroIcons.camera, size: 20),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    CustomPageRoute(const SearchBarScreen(), context);
-                  },
-                  child: Container(
-                    width: 50,
-                    height: 45,
-                    decoration: BoxDecoration(color: PRIMARY),
-                    child: HeroIcon(
-                      HeroIcons.magnifyingGlass,
-                      size: 20,
-                      color: WHITE,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     ),
   );
 }
@@ -854,56 +603,6 @@ GestureDetector showModalSmallBar(BuildContext context) {
         espacementWidget(height: 10),
       ],
     ),
-  );
-}
-
-AppBar MesCommandesAppBar(
-  BuildContext context, {
-  required List<Widget> tabs,
-  required TabController controller,
-  required bool canReturn,
-}) {
-  return AppBar(
-    backgroundColor: WHITE,
-    bottom: PreferredSize(
-      preferredSize: const Size.fromHeight(30),
-      child: Container(
-        color: WHITE,
-        height: 48,
-        child: Scrollbar(
-          controller: ScrollController(),
-          child: TabBar(
-            controller: controller,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: tabs,
-          ),
-        ),
-      ),
-    ),
-    leading: GestureDetector(
-      onTap: () => canReturn ? Navigator.of(context).pop() : {},
-      child: HeroIcon(
-        canReturn ? HeroIcons.chevronLeft : HeroIcons.printer,
-        size: 25,
-      ),
-    ),
-    title: customText(
-      'Mes commandes',
-      style: TextStyle(fontSize: 17, color: DARK, fontWeight: FontWeight.bold),
-    ),
-    actions: [
-      GestureDetector(
-        onTap: () => CustomPageRoute(SearchBarScreen(), context),
-        child: const HeroIcon(HeroIcons.magnifyingGlass, size: 24),
-      ),
-      espacementWidget(width: 20),
-      GestureDetector(
-        onTap: () {},
-        child: const HeroIcon(HeroIcons.heart, size: 24),
-      ),
-      espacementWidget(width: 10),
-    ],
   );
 }
 

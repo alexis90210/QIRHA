@@ -1,23 +1,19 @@
 // ignore_for_file: non_constant_identifier_names, no_leading_underscores_for_local_identifiers, prefer_const_constructors, avoid_function_literals_in_foreach_calls
 
 import 'dart:async';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:qirha/api/services.dart';
 import 'package:qirha/api/shared_preferences.dart';
 import 'package:qirha/functions/util_functions.dart';
-import 'package:qirha/main/bottom_nav/tab_mes_commandes.dart';
-import 'package:qirha/main/compte/favoris.dart';
-import 'package:qirha/main/produits/all_produit_bazard.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:qirha/res/constantes.dart';
 import 'package:qirha/res/images.dart';
 import 'package:qirha/res/loading_process.dart';
 import 'package:qirha/res/utils.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:sticky_headers/sticky_headers.dart';
 
 class ToutTabScreen extends StatefulWidget {
   const ToutTabScreen({super.key});
@@ -40,7 +36,9 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
 
   late String? utilisateur_id;
 
-  Future<void> _handleRefresh() async {}
+  Future<void> _handleRefresh() async {
+    await getProduits();
+  }
 
   late Timer _timer;
   late int _totalDurationInSeconds = 3600 * 10;
@@ -227,55 +225,6 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
                           child: FonctionnaliteAccessRapide(),
                         ),
 
-                        Container(
-                          height: 255,
-                          padding: EdgeInsets.only(top: 15, bottom: 5),
-                          decoration: BoxDecoration(color: WHITE),
-                          child: GridView.builder(
-                            scrollDirection: Axis.horizontal,
-                            physics: BouncingScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                ),
-                            itemCount: 45,
-                            itemBuilder: (context, index) {
-                              return GestureDetector(
-                                onTap: () {},
-                                child: Column(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius:
-                                          BorderRadiusGeometry.circular(10),
-                                      child: SizedBox(
-                                        width: 43,
-                                        child: FadeInImage.assetNetwork(
-                                          placeholder: placeholder,
-                                          image: pic,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.all(3),
-                                      child: customCenterText(
-                                        'Chaise de bureau',
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                        maxLines: 3,
-                                        softWrap: true,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: DARK,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -293,8 +242,6 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
   Column MainScreenContent(BuildContext context) {
     return Column(
       children: [
-        // Bazar reduction
-        // if (ListProduitEnReduction.isNotEmpty) ProduitsEnReduction(),
         Container(
           decoration: BoxDecoration(color: GREY),
           child: Column(
@@ -302,22 +249,82 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
               StackedQuickBar(context),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: StaggeredGrid.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 12,
-                  children: [
-                    for (var i = 0; i < allProduits.length; i++)
-                      ProduitCardView(context, produit: allProduits[i]),
-
-                    espacementWidget(height: 50),
-                  ],
-                ),
+                child: allProduits.isEmpty
+                    ? _buildShimmerGrid()
+                    : StaggeredGrid.count(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 12,
+                        children: [
+                          for (var i = 0; i < allProduits.length; i++)
+                            ProduitCardView(context, produit: allProduits[i]),
+                          espacementWidget(height: 50),
+                        ],
+                      ),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildShimmerGrid() {
+    return StaggeredGrid.count(
+      crossAxisCount: 2,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 12,
+      children: List.generate(6, (_) => _shimmerCard()),
+    );
+  }
+
+  Widget _shimmerCard() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        return Container(
+          decoration: BoxDecoration(
+            color: WHITE,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FadeShimmer(
+                height: w / 0.75,
+                width: w,
+                radius: 0,
+                highlightColor: const Color(0xFFF5F5F5),
+                baseColor: const Color(0xFFE8E8E8),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FadeShimmer(
+                      height: 12,
+                      width: w - 16,
+                      radius: 4,
+                      highlightColor: const Color(0xFFF5F5F5),
+                      baseColor: const Color(0xFFE8E8E8),
+                    ),
+                    const SizedBox(height: 6),
+                    FadeShimmer(
+                      height: 10,
+                      width: 80,
+                      radius: 4,
+                      highlightColor: const Color(0xFFF5F5F5),
+                      baseColor: const Color(0xFFE8E8E8),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -457,8 +464,8 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
                   (Theme.of(context).brightness == Brightness.dark
                           ? WHITE
                           : PRIMARY)
-                      .withOpacity(
-                        _currentCarouselBannerIndex == entry.key ? 0.9 : 0.4,
+                      .withValues(
+                        alpha: _currentCarouselBannerIndex == entry.key ? 0.9 : 0.4,
                       ),
             ),
           ),

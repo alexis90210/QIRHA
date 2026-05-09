@@ -139,16 +139,7 @@ class _ImageScannerSimulatorState extends State<ImageScannerSimulator> {
                             crossAxisCount: 2,
                             crossAxisSpacing: 10,
                             mainAxisSpacing: 12,
-                            children: [
-                              // for (var i = 0;
-                              //     i < nouveauteImageList.length;
-                              //     i++)
-                              //   ProduitCardView(context,
-                              //       reduction: false,
-                              //       i: i,
-                              //       image: nouveauteImageList[i],
-                              //       gallerie: nouveauteImageList),
-                            ],
+                            children: const [],
                           ),
                         ),
                         espacementWidget(height: 50),

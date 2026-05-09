@@ -2,18 +2,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:heroicons/heroicons.dart';
 import 'package:qirha/functions/util_functions.dart';
 import 'package:qirha/res/constantes.dart';
+import 'package:qirha/res/images.dart';
 
-import 'package:sticky_headers/sticky_headers/widget.dart';
 import 'package:qirha/api/services.dart';
-import 'package:qirha/widgets/cart_widget.dart';
 import 'package:qirha/main/produits/produit_par_categorie.dart';
-import 'package:qirha/main/recherche/search.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
+import 'package:qirha/widgets/app_bars.dart';
 
 class ProduitParGroupe extends StatefulWidget {
   const ProduitParGroupe({
@@ -29,10 +27,32 @@ class ProduitParGroupe extends StatefulWidget {
 
 class _ProduitParGroupeState extends State<ProduitParGroupe>
     with TickerProviderStateMixin {
-  final ScrollController _mainScrollController = ScrollController();
-  double currentScrollPosition = 0;
-
   String currentTitle = '';
+
+  var allGroupeCategories = [];
+  getAllGroupeCategories() async {
+    setState(() {
+      allGroupeCategories = [];
+    });
+
+    var categories = await ApiServices().getCategoriesOfGroupe(
+      widget.groupe.id.toString(),
+    );
+
+    categories.forEach(
+      (data) => {
+        setState(() {
+          allGroupeCategories.add(
+            CategorieModel(
+              libelle: data['nom_categorie'],
+              categorie_id: data['categorie_id'].toString(),
+              img: data['image_categorie'],
+            ),
+          );
+        }),
+      },
+    );
+  }
 
   List<ProduitModel> allProduits = <ProduitModel>[];
   getProduitOfGroupe() async {
@@ -70,100 +90,49 @@ class _ProduitParGroupeState extends State<ProduitParGroupe>
 
   @override
   void initState() {
-    currentScrollPosition = 0;
     super.initState();
 
     // Produit of groupe [params]
+    getAllGroupeCategories();
     getProduitOfGroupe();
 
     // Current title [current]
-    currentTitle = widget.groupe.groupe.toString();
+    // currentTitle = widget.groupe.groupe.toString();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GREY,
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
-      floatingActionButton: currentScrollPosition > 100
-          ? FloatingActionButton(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(100),
-              ),
-              backgroundColor: WHITE,
-              onPressed: () {
-                _mainScrollController.animateTo(
-                  0,
-                  curve: Curves.ease,
-                  duration: const Duration(seconds: 1),
-                );
-              },
-              child: const HeroIcon(HeroIcons.arrowUp),
-            )
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      appBar: PreferredSize(
-        preferredSize: MediaQuery.of(context).size,
-        child: const Row(),
-      ),
+      backgroundColor: Colors.white.withAlpha(240),
+
       body: IconTheme(
         data: const IconThemeData(color: Colors.black),
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.metrics.pixels > 100) {
-              setState(() {
-                currentScrollPosition = notification.metrics.pixels;
-              });
-            } else {
-              setState(() {
-                currentScrollPosition = 0;
-              });
-            }
-            return false;
-          },
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SpacerHeight(height: 35),
-              Container(
-                color: WHITE,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 13,
-                    horizontal: 10,
-                  ),
-                  child: appBarProduitParGroupe(context),
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _mainScrollController,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      espacementWidget(height: 5),
-                      otherCategorieRow(),
-                      StickyHeader(
-                        header: Container(
-                          width: MediaQuery.of(context).size.width,
-                          color: WHITE,
-                          child: Column(children: []),
-                        ),
-                        content: Column(
-                          children: [
-                            espacementWidget(height: 10),
-                            produitView(context),
-                          ],
-                        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MyAppBar(context, canReturn: true, backgroundColor: Colors.white),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: MediaQuery.of(context).size.width,
+                      decoration: BoxDecoration(
+                        color: WHITE,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    ],
-                  ),
+                      child: categorieOfGroupe(),
+                    ),
+                    espacementWidget(height: 10),
+                    produitView(context),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -197,7 +166,7 @@ class _ProduitParGroupeState extends State<ProduitParGroupe>
 
   // RIGHT FILTER
 
-  Padding otherCategorieRow() {
+  Padding categorieOfGroupe() {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: SingleChildScrollView(
@@ -205,24 +174,24 @@ class _ProduitParGroupeState extends State<ProduitParGroupe>
         child: Row(
           children: [
             espacementWidget(width: 4),
-            for (
-              var index = 0;
-              index < widget.groupe.categorie!.length;
-              index++
-            )
-              groupeCategorieItems(
-                index: 1,
-                img: demoPic,
-                text: widget.groupe.categorie![index].libelle.toString(),
-                press: () => {
-                  CustomPageRoute(
-                    ProduitParCategorie(
-                      typeView: 'DEFAULT',
-                      categorie: widget.groupe.categorie![index],
+            for (var index = 0; index < allGroupeCategories.length; index++)
+              SizedBox(
+                width: 80,
+                height: 90,
+                child: groupeCategorieItems(
+                  index: 1,
+                  img: demoPic,
+                  text: allGroupeCategories[index].libelle.toString(),
+                  press: () => {
+                    CustomPageRoute(
+                      ProduitParCategorie(
+                        typeView: 'DEFAULT',
+                        categorie: allGroupeCategories[index],
+                      ),
+                      context,
                     ),
-                    context,
-                  ),
-                },
+                  },
+                ),
               ),
           ],
         ),
@@ -238,100 +207,31 @@ class _ProduitParGroupeState extends State<ProduitParGroupe>
   }) {
     return GestureDetector(
       onTap: press,
-      child: Container(
-        width: 70,
-        height: 100,
-        padding: const EdgeInsets.all(5),
-        margin: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: WHITE,
-        ),
-        child: Stack(
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                SizedBox(
-                  width: 30,
-                  height: 30,
-                  child: FadeInImage.assetNetwork(
-                    placeholder: demoPic,
-                    image: demoPic,
-                    fit: BoxFit.fill,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 4.0,
-                    horizontal: 8,
-                  ),
-                  child: SizedBox(
-                    width: 55,
-                    child: customCenterText(
-                      text,
-                      softWrap: true,
-                      maxLines: 3,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: DARK, fontSize: 11),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Row appBarProduitParGroupe(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const HeroIcon(HeroIcons.chevronLeft, size: 25),
-            ),
-            espacementWidget(width: 20),
-            customText(
-              currentTitle.length > 20
-                  ? '${currentTitle.substring(0, 20)}...'
-                  : currentTitle,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: DARK,
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadiusGeometry.circular(10),
+            child: SizedBox(
+              width: 43,
+              child: FadeInImage.assetNetwork(
+                placeholder: placeholder,
+                image: pic,
+                fit: BoxFit.cover,
               ),
             ),
-          ],
-        ),
-        Row(
-          children: [
-            appBarActionIconItem(
-              route: const SearchBarScreen(),
-              icon: HeroIcons.magnifyingGlass,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(3),
+            child: customCenterText(
+              text,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 3,
+              softWrap: true,
+              style: TextStyle(fontSize: 11, color: DARK),
             ),
-            espacementWidget(width: 8),
-            MyCartWidget(size: 24, color: DARK),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget appBarActionIconItem({
-    required Widget route,
-    required HeroIcons icon,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8),
-      child: GestureDetector(
-        onTap: () => CustomPageRoute(route, context),
-        child: HeroIcon(icon, size: 25),
+          ),
+        ],
       ),
     );
   }

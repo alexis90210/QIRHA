@@ -35,7 +35,6 @@ class _ImagePickerScreenState extends State<ImagePickerScreen> {
     // ignore: unnecessary_null_comparison
     if (isPermissionGranted == null) {
       PhotoManager.openSetting();
-      print("Permission rejected");
       fetchAlbums();
       return;
     }

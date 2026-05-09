@@ -76,7 +76,6 @@ class _DetailProduitState extends State<DetailProduit> {
 
     setState(() {
       produitAllCaracteristiques = caracteristiques;
-      print('total ${produitAllCaracteristiques.length}');
     });
   }
 

@@ -93,7 +93,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final List<MainCategorieModel> main_categories = <MainCategorieModel>[];
   List<Tab> tabs = <Tab>[];
   List<Widget> tabViews = const <Widget>[];
-  Color? backgroundColor = Colors.transparent;
+  double _headerOpacity = 0.0;
 
   late Timer main_timer;
 
@@ -259,86 +259,78 @@ class _MyHomePageState extends State<MyHomePage> {
                       NotificationListener<ScrollNotification>(
                         onNotification: (ScrollNotification notification) {
                           if (notification.metrics.axis == Axis.vertical) {
-                            double currentPixels = notification.metrics.pixels;
-                            if (currentPixels == 0.0) {
-                              setState(() => backgroundColor = Colors.transparent);
-                            } else if (currentPixels > 140) {
-                              setState(() => backgroundColor = WHITE);
+                            final double t = (notification.metrics.pixels / 140.0).clamp(0.0, 1.0);
+                            final double rounded = (t * 100).roundToDouble() / 100;
+                            if (rounded != _headerOpacity) {
+                              setState(() => _headerOpacity = rounded);
                             }
                           }
                           return false;
                         },
                         child: TabBarView(children: tabViews),
                       ),
-                      Column(
-                        children: [
-                          MyAppBar(
-                            context,
-                            canReturn: false,
-                            backgroundColor: backgroundColor,
-                          ),
-                          Container(
-                            color: backgroundColor,
-                            height: 35,
-                            child: Scrollbar(
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: TabBar(
-                                      labelPadding:
-                                          const EdgeInsets.symmetric(horizontal: 9),
-                                      indicatorColor:
-                                          backgroundColor == Colors.transparent
-                                              ? WHITE
-                                              : DARK,
-                                      physics: const ScrollPhysics(
-                                        parent: BouncingScrollPhysics(),
-                                      ),
-                                      isScrollable: true,
-                                      tabs: tabs,
-                                      labelStyle: TextStyle(
-                                        fontSize: 12,
-                                        color: backgroundColor == Colors.transparent
-                                            ? WHITE
-                                            : DARK,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                      unselectedLabelColor:
-                                          (backgroundColor == Colors.transparent
-                                                  ? WHITE
-                                                  : DARK)
-                                              .withAlpha(210),
-                                      tabAlignment: TabAlignment.start,
-                                      dividerColor: backgroundColor == WHITE
-                                          ? DARK.withAlpha(100)
-                                          : Colors.transparent,
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () => CustomPageRoute(
-                                      TabCategorieScreen(),
-                                      context,
-                                    ),
-                                    child: Container(
-                                      width: 40,
-                                      height: 40,
-                                      color: backgroundColor == Colors.transparent
-                                          ? backgroundColor
-                                          : WHITE,
-                                      child: HeroIcon(
-                                        HeroIcons.listBullet,
-                                        color: backgroundColor == Colors.transparent
-                                            ? WHITE
-                                            : DARK,
+                      Builder(builder: (context) {
+                        final Color headerBg = WHITE.withValues(alpha: _headerOpacity);
+                        final Color contentColor = Color.lerp(WHITE, DARK, _headerOpacity)!;
+                        final Color contentFaded = contentColor.withValues(alpha: 0.82);
+                        return Column(
+                          children: [
+                            MyAppBar(
+                              context,
+                              canReturn: false,
+                              backgroundColor: headerBg,
+                            ),
+                            Container(
+                              color: headerBg,
+                              height: 35,
+                              child: Scrollbar(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: TabBar(
+                                        labelPadding: const EdgeInsets.symmetric(horizontal: 9),
+                                        indicatorColor: contentColor,
+                                        physics: const ScrollPhysics(
+                                          parent: BouncingScrollPhysics(),
+                                        ),
+                                        isScrollable: true,
+                                        tabs: tabs,
+                                        labelStyle: TextStyle(
+                                          fontSize: 12,
+                                          color: contentColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        unselectedLabelColor: contentFaded,
+                                        tabAlignment: TabAlignment.start,
+                                        dividerColor: Color.lerp(
+                                          Colors.transparent,
+                                          DARK.withValues(alpha: 0.4),
+                                          _headerOpacity,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    GestureDetector(
+                                      onTap: () => CustomPageRoute(
+                                        TabCategorieScreen(),
+                                        context,
+                                      ),
+                                      child: Container(
+                                        width: 40,
+                                        height: 40,
+                                        color: headerBg,
+                                        child: HeroIcon(
+                                          HeroIcons.listBullet,
+                                          color: contentColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        );
+                      }),
                     ],
                   )
                 : tabBottomNav[_currentIndex],

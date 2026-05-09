@@ -13,7 +13,7 @@ AppBar MyAppBar(
   bool canReturn = false,
   required Color? backgroundColor,
 }) {
-  final bool isTransparent = backgroundColor == Colors.transparent;
+  final bool isTransparent = (backgroundColor?.a ?? 0) < 0.15;
   return AppBar(
     elevation: 0,
     scrolledUnderElevation: 0,

@@ -259,6 +259,8 @@ class ProduitModel {
   String? nom_fournisseur;
   String? produit_id;
   String? prix_produit_id;
+  double? note_moyenne;
+  int? nombre_avis;
 
   ProduitModel({
     this.nom,
@@ -275,6 +277,8 @@ class ProduitModel {
     this.nom_fournisseur,
     this.produit_id,
     this.prix_produit_id,
+    this.note_moyenne,
+    this.nombre_avis,
   });
 
   // Factory pour convertir le JSON en objet ProduitModel

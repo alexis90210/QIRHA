@@ -250,13 +250,41 @@ customNetWorkImage({
   );
 }
 
-Column ProduitDetailView({ProduitModel? produit}) {
+Row _produitStars(double note, int nombreAvis) {
+  int full = note.floor();
+  bool hasHalf = (note - full) >= 0.5;
+  int empty = 5 - full - (hasHalf ? 1 : 0);
+  bool hasReviews = nombreAvis > 0;
+
+  return Row(
+    children: [
+      for (int i = 0; i < full; i++)
+        Icon(Icons.star_rounded, size: 11, color: hasReviews ? STAR_COLOR : const Color(0xFFDDDDDD)),
+      if (hasHalf)
+        Icon(Icons.star_half_rounded, size: 11, color: STAR_COLOR),
+      for (int i = 0; i < empty; i++)
+        Icon(Icons.star_border_rounded, size: 11, color: const Color(0xFFDDDDDD)),
+      const SizedBox(width: 4),
+      Text(
+        hasReviews ? '($nombreAvis)' : 'Aucun avis',
+        style: TextStyle(color: LIGHT, fontSize: 9),
+      ),
+    ],
+  );
+}
+
+Column ProduitDetailView({ProduitModel? produit, bool tall = false}) {
+  final double imageRatio = tall ? 0.65 : 0.88;
+  final double note = produit?.note_moyenne ?? 0.0;
+  final int nbAvis = produit?.nombre_avis ?? 0;
+
   return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Stack(
         children: [
           AspectRatio(
-            aspectRatio: 0.75,
+            aspectRatio: imageRatio,
             child: FadeInImage.assetNetwork(
               placeholder: placeholder,
               image: (produit?.url_image?.isEmpty ?? true)
@@ -267,20 +295,21 @@ Column ProduitDetailView({ProduitModel? produit}) {
           ),
           if (produit?.est_en_promo == true)
             Positioned(
-              top: 6,
-              left: 6,
+              top: 8,
+              left: 8,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: PRIMARY,
-                  borderRadius: BorderRadius.circular(4),
+                  color: STAR_COLOR,
+                  borderRadius: BorderRadius.circular(6),
                 ),
-                child: customCenterText(
+                child: Text(
                   '-${((produit?.taux_reduction ?? 0) * 100).toStringAsFixed(0)}%',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ),
@@ -292,8 +321,14 @@ Column ProduitDetailView({ProduitModel? produit}) {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: Colors.white.withValues(alpha: 0.88),
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 4,
+                  ),
+                ],
               ),
               child: Center(
                 child: HeroIcon(HeroIcons.heart, size: 14, color: LIGHT),
@@ -304,54 +339,58 @@ Column ProduitDetailView({ProduitModel? produit}) {
       ),
       Container(
         color: WHITE,
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.fromLTRB(9, 8, 9, 10),
         width: double.infinity,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              produit?.nom ?? '',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: DARK,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+              ),
+            ),
+            const SizedBox(height: 5),
+            _produitStars(note, nbAvis),
+            const SizedBox(height: 6),
             if (produit?.est_en_promo == true)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  customText(
+                  Text(
                     formatMoney(produit?.prix_promo?.toString() ?? '0'),
                     style: TextStyle(
-                      color: PRIMARY,
-                      fontSize: 12,
+                      color: INDIGO,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  espacementWidget(width: 5),
-                  customText(
+                  const SizedBox(height: 2),
+                  Text(
                     formatMoney(produit?.prix_minimum?.toString() ?? '0'),
                     style: TextStyle(
                       fontSize: 10,
                       color: LIGHT,
-                      fontWeight: FontWeight.normal,
                       decoration: TextDecoration.lineThrough,
+                      decorationColor: LIGHT,
                     ),
                   ),
                 ],
               )
             else
-              customText(
+              Text(
                 formatMoney(produit?.prix_minimum?.toString() ?? '0'),
                 style: TextStyle(
-                  color: PRIMARY,
-                  fontSize: 12,
+                  color: INDIGO,
+                  fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            const SizedBox(height: 3),
-            customText(
-              produit?.nom ?? '',
-              maxLines: 2,
-              style: TextStyle(
-                color: DARK,
-                fontSize: 11,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
           ],
         ),
       ),
@@ -362,23 +401,24 @@ Column ProduitDetailView({ProduitModel? produit}) {
 Widget ProduitCardView(
   BuildContext context, {
   required ProduitModel produit,
+  bool tall = false,
 }) {
   return GestureDetector(
     onTap: () => CustomPageRoute(DetailProduit(produit: produit), context),
     child: Container(
       decoration: BoxDecoration(
         color: WHITE,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: INDIGO.withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: ProduitDetailView(produit: produit),
+      child: ProduitDetailView(produit: produit, tall: tall),
     ),
   );
 }

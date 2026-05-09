@@ -73,45 +73,28 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
     var produits = await ApiServices().getProduits();
 
     produits.forEach((produit) {
+      final model = ProduitModel(
+        nom: produit['nom'],
+        url_image: produit['url_image'],
+        status: produit['status'],
+        description: produit['description'],
+        est_en_promo: produit['est_en_promo'],
+        taux_reduction: parseDouble(produit['taux_reduction']),
+        prix_promo: parseDouble(produit['prix_promo']),
+        prix_minimum: parseDouble(produit['prix_minimum']),
+        cree_le: produit['cree_le'],
+        date_fin: produit['date_fin'],
+        fournisseur_id: produit['fournisseur_id'].toString(),
+        nom_fournisseur: produit['nom_fournisseur'],
+        produit_id: produit['produit_id'].toString(),
+        prix_produit_id: produit['prix_produit_id'].toString(),
+        note_moyenne: parseDouble(produit['note_moyenne']),
+        nombre_avis: produit['nombre_avis'] as int? ?? 0,
+      );
       setState(() {
-        allProduits.add(
-          ProduitModel(
-            nom: produit['nom'],
-            url_image: produit['url_image'],
-            status: produit['status'],
-            description: produit['description'],
-            est_en_promo: produit['est_en_promo'],
-            taux_reduction: parseDouble(produit['taux_reduction']),
-            prix_promo: parseDouble(produit['prix_promo']),
-            prix_minimum: parseDouble(produit['prix_minimum']),
-            cree_le: produit['cree_le'],
-            date_fin: produit['date_fin'],
-            fournisseur_id: produit['fournisseur_id'].toString(),
-            nom_fournisseur: produit['nom_fournisseur'],
-            produit_id: produit['produit_id'].toString(),
-            prix_produit_id: produit['prix_produit_id'].toString(),
-          ),
-        );
-
+        allProduits.add(model);
         if (produit['est_en_promo'] == true) {
-          ListProduitEnReduction.add(
-            ProduitModel(
-              nom: produit['nom'],
-              url_image: produit['url_image'],
-              status: produit['status'],
-              description: produit['description'],
-              est_en_promo: produit['est_en_promo'],
-              taux_reduction: parseDouble(produit['taux_reduction']),
-              prix_promo: parseDouble(produit['prix_promo']),
-              prix_minimum: parseDouble(produit['prix_minimum']),
-              cree_le: produit['cree_le'],
-              date_fin: produit['date_fin'],
-              fournisseur_id: produit['fournisseur_id'].toString(),
-              nom_fournisseur: produit['nom_fournisseur'],
-              produit_id: produit['produit_id'].toString(),
-              prix_produit_id: produit['prix_produit_id'].toString(),
-            ),
-          );
+          ListProduitEnReduction.add(model);
         }
       });
     });
@@ -187,16 +170,7 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
             children: [
               Stack(
                 children: [
-                  Stack(
-                    children: [
-                      BannerCarouselSlider(),
-                      Container(
-                        width: MediaQuery.of(context).size.width,
-                        height: 275,
-                        decoration: BoxDecoration(color: DARK.withAlpha(80)),
-                      ),
-                    ],
-                  ),
+                  BannerCarouselSlider(),
                   Positioned(
                     bottom: 0,
                     right: 10,
@@ -224,7 +198,6 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
 
                           child: FonctionnaliteAccessRapide(),
                         ),
-
                       ],
                     ),
                   ),
@@ -257,7 +230,11 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
                         mainAxisSpacing: 12,
                         children: [
                           for (var i = 0; i < allProduits.length; i++)
-                            ProduitCardView(context, produit: allProduits[i]),
+                            ProduitCardView(
+                              context,
+                              produit: allProduits[i],
+                              tall: i % 2 == 0,
+                            ),
                           espacementWidget(height: 50),
                         ],
                       ),
@@ -465,7 +442,9 @@ class _ToutTabScreenState extends State<ToutTabScreen> {
                           ? WHITE
                           : PRIMARY)
                       .withValues(
-                        alpha: _currentCarouselBannerIndex == entry.key ? 0.9 : 0.4,
+                        alpha: _currentCarouselBannerIndex == entry.key
+                            ? 0.9
+                            : 0.4,
                       ),
             ),
           ),

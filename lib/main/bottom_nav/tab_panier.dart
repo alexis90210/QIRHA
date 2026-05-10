@@ -17,7 +17,8 @@ import 'package:qirha/main/recherche/search.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/widgets/custom_counter_cart.dart';
-import 'package:qirha/res/images.dart';
+import 'package:qirha/widgets/empty/empty_state.dart';
+import 'package:qirha/widgets/promo_section.dart';
 import 'package:qirha/res/utils.dart';
 
 class TabPanierScreen extends StatefulWidget {
@@ -100,7 +101,7 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
 
   late String? utilisateur_id;
   bool? needToLogin;
-  late Timer main_timer;
+  Timer? main_timer;
 
   authGuard() {
     // Define the interval duration in milliseconds
@@ -177,7 +178,7 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
   @override
   void dispose() {
     super.dispose();
-    main_timer.cancel();
+    main_timer?.cancel();
   }
 
   @override
@@ -464,40 +465,19 @@ class _TabPanierScreenState extends State<TabPanierScreen> {
     );
   }
 
-  Center emptyCart() {
-    return Center(
+  Widget emptyCart() {
+    return SingleChildScrollView(
       child: Column(
         children: [
-          const Image(image: AssetImage(empty_cart), height: 230, width: 230),
-          customText(
-            'Votre panier est vide',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          EmptyState(
+            icon: HeroIcons.shoppingCart,
+            title: 'Votre panier est vide',
+            subtitle: 'Ajoutez des articles à votre panier pour commencer vos achats.',
+            ctaLabel: 'Découvrir les produits',
+            onCta: () => Navigator.of(context).pop(),
           ),
-          espacementWidget(height: 10),
-          Padding(
-            padding: const EdgeInsets.all(15),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 5),
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: WHITE,
-                    border: Border.all(width: 1, color: WHITE),
-                  ),
-                  child: customText(
-                    'Achetez Maintenant',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: DARK,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const PromoSection(title: 'Profitez de ces offres !'),
+          espacementWidget(height: 40),
         ],
       ),
     );

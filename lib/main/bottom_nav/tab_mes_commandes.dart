@@ -43,7 +43,7 @@ class _TabMesCommandesScreenState extends State<TabMesCommandesScreen>
 
   late String? utilisateur_id;
   bool? needToLogin;
-  late Timer main_timer;
+  Timer? main_timer;
   authGuard() {
     // Define the interval duration in milliseconds
     const intervalDuration = Duration(seconds: 1);
@@ -78,7 +78,7 @@ class _TabMesCommandesScreenState extends State<TabMesCommandesScreen>
   @override
   void dispose() {
     super.dispose();
-    main_timer.cancel();
+    main_timer?.cancel();
   }
 
   @override

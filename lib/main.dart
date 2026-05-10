@@ -21,6 +21,7 @@ import 'package:qirha/main/tabs/tout.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
+import 'package:qirha/splash_screen.dart';
 import 'package:qirha/widgets/app_bars.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,17 +45,24 @@ class MyApp extends StatelessWidget {
       builder: FlutterSmartDialog.init(),
       onGenerateRoute: (RouteSettings settings) {
         switch (settings.name) {
+          case '/splash':
+            return MaterialPageRoute(
+              builder: (BuildContext context) => const SplashScreen(),
+            );
           case '/recherche':
             return MaterialPageRoute(
               builder: (BuildContext context) => const SearchBarScreen(),
             );
           default:
             return MaterialPageRoute(
-              builder: (BuildContext context) => const MyHomePage(),
+              builder: (BuildContext context) => const HeroIconTheme(
+                style: HeroIconStyle.outline,
+                child: MyHomePage(),
+              ),
             );
         }
       },
-      initialRoute: '/',
+      initialRoute: '/splash',
       title: 'Qirha',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -66,10 +74,6 @@ class MyApp extends StatelessWidget {
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
         ),
-      ),
-      home: const HeroIconTheme(
-        style: HeroIconStyle.outline,
-        child: MyHomePage(),
       ),
     );
   }
@@ -95,7 +99,7 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Widget> tabViews = const <Widget>[];
   double _headerOpacity = 0.0;
 
-  late Timer main_timer;
+  Timer? main_timer;
 
   void _onTabTapped(int index) {
     setState(() {
@@ -221,7 +225,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     super.dispose();
-    main_timer.cancel();
+    main_timer?.cancel();
   }
 
   @override

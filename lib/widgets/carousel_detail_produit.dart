@@ -34,32 +34,41 @@ class _CarouselDetailProduitState extends State<CarouselDetailProduit> {
   final List<GalleryProduitModel> gallerieList = [];
 
   getProduitsGallery({String produit_couleur_id = "0"}) async {
-    setState(() {
-      isLoading = true;
-    });
+    setState(() => isLoading = true);
 
-    var galleries = await ApiServices().getProduitsGallery(
-      widget.currentProduit.produit_id.toString(),
-    );
+    final pid = widget.currentProduit.produit_id.toString();
+    var galleries = await ApiServices().getProduitGallery(pid);
 
-    galleries.forEach((g) {
-      setState(() {
-        gallerieList.add(
-          GalleryProduitModel(
+    final List<GalleryProduitModel> loaded = [];
+    if (galleries is List) {
+      for (var g in galleries) {
+        final url = g['url_image']?.toString() ?? '';
+        if (url.isNotEmpty) {
+          loaded.add(GalleryProduitModel(
             produit_gallery_id: g['produit_gallery_id'],
-            url_image: g['url_image'].toString(),
-          ),
-        );
-      });
-    });
+            url_image: url,
+          ));
+        }
+      }
+    }
 
-    // default image
+    // Fallback sur url_image du produit si la galerie est vide
+    if (loaded.isEmpty) {
+      final fallback = widget.currentProduit.url_image ?? '';
+      if (fallback.isNotEmpty) {
+        loaded.add(GalleryProduitModel(produit_gallery_id: 0, url_image: fallback));
+      }
+    }
+
     setState(() {
+      gallerieList
+        ..clear()
+        ..addAll(loaded);
       isLoading = false;
-      currentProduitImage = gallerieList[currentIndex];
-
-      // Emitting default data
-      widget.getCurrentIndex.call(currentIndex);
+      if (gallerieList.isNotEmpty) {
+        currentProduitImage = gallerieList[0];
+        widget.getCurrentIndex.call(0);
+      }
     });
   }
 
@@ -79,13 +88,19 @@ class _CarouselDetailProduitState extends State<CarouselDetailProduit> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        isLoading == false
-            ? carouselImage()
-            : const SizedBox(
+        isLoading
+            ? const SizedBox(
                 height: 250,
                 width: double.infinity,
                 child: Center(child: CircularProgressIndicator()),
-              ),
+              )
+            : gallerieList.isEmpty
+                ? SizedBox(
+                    height: 250,
+                    width: double.infinity,
+                    child: Image.asset(placeholder, fit: BoxFit.cover),
+                  )
+                : carouselImage(),
         Positioned(
           bottom: widget.currentProduit.est_en_promo == true ? 38 : 5,
           left: 10,

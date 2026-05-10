@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:qirha/widgets/cart_widget.dart';
+import 'package:qirha/widgets/empty/empty_state.dart';
+import 'package:qirha/widgets/promo_section.dart';
 import 'package:qirha/res/colors.dart';
-import 'package:qirha/res/images.dart';
 import 'package:qirha/res/utils.dart';
 
 class CompteHistorique extends StatefulWidget {
@@ -24,7 +25,7 @@ class _CompteHistoriqueState extends State<CompteHistorique> {
           child: const HeroIcon(HeroIcons.chevronLeft, size: 25),
         ),
         title: customText(
-          'Mes historiques',
+          'Mon historique',
           style: TextStyle(
             fontSize: 17,
             color: DARK,
@@ -37,26 +38,19 @@ class _CompteHistoriqueState extends State<CompteHistorique> {
         ],
       ),
       body: SingleChildScrollView(
-        child: Column(children: [emptyFavoris(), espacementWidget(height: 40)]),
-      ),
-    );
-  }
-
-  Center emptyFavoris() {
-    return Center(
-      child: Column(
-        children: [
-          const Image(image: AssetImage(empty_cart), height: 230, width: 230),
-          customText(
-            'Votre historique est vide',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          customText(
-            "Vous n'avez pas encore consulte des articles",
-            style: const TextStyle(fontSize: 12),
-          ),
-          espacementWidget(height: 10),
-        ],
+        child: Column(
+          children: [
+            EmptyState(
+              icon: HeroIcons.clock,
+              title: 'Historique vide',
+              subtitle: 'Les produits que vous consultez apparaîtront ici.',
+              ctaLabel: 'Découvrir les produits',
+              onCta: () => Navigator.of(context).pop(),
+            ),
+            const PromoSection(title: 'Vous aimerez peut-être'),
+            espacementWidget(height: 40),
+          ],
+        ),
       ),
     );
   }

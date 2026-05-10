@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:qirha/api/shared_preferences.dart';
 import 'package:qirha/main/parametres/securite_compte.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/images.dart';
@@ -58,7 +59,7 @@ class _CompteParametresMonCompteState extends State<CompteParametresMonCompte> {
             listLinkItem(
               context,
               label: 'E-mail',
-              trailingLabel: 'contact@qirha.net',
+              trailingLabel: prefs.getString('email') ?? '—',
               actions: [],
               route: Placeholder(),
             ),
@@ -73,7 +74,7 @@ class _CompteParametresMonCompteState extends State<CompteParametresMonCompte> {
             listLinkItem(
               context,
               label: "Nom d'utilisateur",
-              trailingLabel: 'Alexis Mavy Ngoyi Moussounda',
+              trailingLabel: prefs.getString('nom_utilisateur') ?? '—',
               actions: [],
               route: Placeholder(),
             ),
@@ -94,7 +95,7 @@ class _CompteParametresMonCompteState extends State<CompteParametresMonCompte> {
             listLinkItem(
               context,
               label: 'Numero de telephone',
-              trailingLabel: '',
+              trailingLabel: prefs.getString('mobile') ?? '—',
               actions: [],
               route: Placeholder(),
             ),

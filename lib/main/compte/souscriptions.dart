@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
+import 'package:qirha/api/shared_preferences.dart';
 import 'package:qirha/widgets/input/checkbox_widget.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
@@ -56,7 +57,7 @@ class _CompteSouscriptionsEmailState extends State<CompteSouscriptionsEmail> {
                     style: TextStyle(fontSize: 10, color: WHITE),
                   ),
                   customText(
-                    'alexisng@gmail.com',
+                    prefs.getString('mobile') ?? prefs.getString('email') ?? '—',
                     style: TextStyle(
                       fontSize: 13,
                       color: WHITE,

@@ -1,5 +1,6 @@
 // ignore_for_file: non_constant_identifier_names
 
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:qirha/api/services.dart';
 import 'package:qirha/main/produits/produit_par_categorie.dart';
@@ -19,31 +20,41 @@ class TabCategorieScreen extends StatefulWidget {
 }
 
 class _TabCategorieScreenState extends State<TabCategorieScreen> {
-  late int _currentMainCategorieIndexPage;
-
-  final List<MainCategorieModel> main_categories = <MainCategorieModel>[];
+  int _currentIndex = 0;
+  final List<MainCategorieModel> main_categories = [];
 
   getMainCategorie() async {
-    var main_categorie = await ApiServices().getMainCategorie();
-
-    main_categorie.forEach((main) {
-      setState(() {
-        main_categories.add(
-          MainCategorieModel(
-            main_categorie_id: main['main_categorie_id'].toString(),
-            nom_main_categorie: main['nom_main_categorie'],
-          ),
-        );
-      });
+    var data = await ApiServices().getMainCategorie();
+    setState(() {
+      main_categories.clear();
+      for (var m in data) {
+        main_categories.add(MainCategorieModel(
+          main_categorie_id: m['main_categorie_id'].toString(),
+          nom_main_categorie: m['nom_main_categorie'],
+        ));
+      }
     });
   }
 
   @override
   void initState() {
     super.initState();
-
-    _currentMainCategorieIndexPage = 0;
+    _currentIndex = 0;
     getMainCategorie();
+  }
+
+  // ─── Shimmer sidebar ─────────────────────────────────────────────────────────
+  Widget _shimmerSidebar() {
+    return Column(
+      children: List.generate(7, (_) => Container(
+        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+        child: FadeShimmer(
+          height: 14, width: 70, radius: 6,
+          highlightColor: const Color(0xFFF5F5F5),
+          baseColor: const Color(0xFFE8E8E8),
+        ),
+      )),
+    );
   }
 
   @override
@@ -55,79 +66,65 @@ class _TabCategorieScreenState extends State<TabCategorieScreen> {
         child: Column(
           children: [
             MyAppBar(context, canReturn: false, backgroundColor: Colors.white),
-            (main_categories.isNotEmpty)
-                ? Expanded(
+            main_categories.isEmpty
+                ? const Expanded(child: Center(child: NoCategorieWidget()))
+                : Expanded(
                     child: Row(
                       children: [
-                        // LEFT SIDE
+                        // ── Sidebar gauche ──────────────────────────────────
                         Container(
                           width: 100,
-                          height: MediaQuery.of(context).size.height,
                           color: GREY,
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < main_categories.length; i++)
-                                  GestureDetector(
-                                    onTap: () => setState(
-                                      () => _currentMainCategorieIndexPage = i,
-                                    ),
-                                    child: Container(
-                                      color: _currentMainCategorieIndexPage == i
-                                          ? WHITE
-                                          : GREY,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 15,
-                                        vertical: 10,
-                                      ),
+                          child: main_categories.isEmpty
+                              ? _shimmerSidebar()
+                              : ListView.builder(
+                                  itemCount: main_categories.length,
+                                  itemBuilder: (_, i) => GestureDetector(
+                                    onTap: () => setState(() => _currentIndex = i),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 180),
+                                      color: _currentIndex == i ? WHITE : GREY,
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                                       width: double.infinity,
-                                      child: customCenterText(
-                                        main_categories[i].nom_main_categorie
-                                            as String,
+                                      child: Text(
+                                        main_categories[i].nom_main_categorie ?? '',
                                         textAlign: TextAlign.center,
                                         maxLines: 3,
-                                        softWrap: true,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color:
-                                              _currentMainCategorieIndexPage ==
-                                                  i
-                                              ? PRIMARY
-                                              : DARK,
+                                          fontWeight: _currentIndex == i
+                                              ? FontWeight.w700
+                                              : FontWeight.normal,
+                                          color: _currentIndex == i ? PRIMARY : DARK,
                                         ),
                                       ),
                                     ),
                                   ),
-                              ],
+                                ),
+                        ),
+
+                        // ── Contenu droite ──────────────────────────────────
+                        Expanded(
+                          child: Container(
+                            color: WHITE,
+                            height: MediaQuery.of(context).size.height,
+                            child: SousCategorieSection(
+                              main_categorie: main_categories[_currentIndex],
                             ),
                           ),
                         ),
-
-                        // MAIN CONTENT
-                        if (main_categories.isNotEmpty)
-                          Expanded(
-                            child: SizedBox(
-                              height: MediaQuery.of(context).size.height,
-                              child: Container(
-                                decoration: BoxDecoration(color: WHITE),
-                                child: SousCategorieSection(
-                                  main_categorie:
-                                      main_categories[_currentMainCategorieIndexPage],
-                                ),
-                              ),
-                            ),
-                          ),
                       ],
                     ),
-                  )
-                : const Center(child: NoCategorieWidget()),
+                  ),
           ],
         ),
       ),
     );
   }
 }
+
+// ─── SousCategorieSection ────────────────────────────────────────────────────
 
 class SousCategorieSection extends StatefulWidget {
   const SousCategorieSection({super.key, required this.main_categorie});
@@ -138,106 +135,144 @@ class SousCategorieSection extends StatefulWidget {
 }
 
 class _SousCategorieSectionState extends State<SousCategorieSection> {
-  List<GroupeCategorieModel> categorieGroupes = <GroupeCategorieModel>[];
-  late String main_categorie_id = widget.main_categorie.main_categorie_id
-      .toString();
+  List<GroupeCategorieModel> categorieGroupes = [];
+  bool _loading = false;
 
   getMainCategorieGroupes(String id) async {
-    // Reset
     setState(() {
       categorieGroupes = [];
+      _loading = true;
     });
 
     var groupes = await ApiServices().getMainCategorieGroupes(id);
 
-    groupes.forEach((groupe) async {
-      var groupe_id = groupe['groupe_id'];
-      List<CategorieModel> categoriesList = [];
+    final List<GroupeCategorieModel> result = [];
+    for (var groupe in groupes) {
+      final groupe_id = groupe['groupe_id'];
+      final categories = await ApiServices().getCategoriesOfGroupe(groupe_id.toString());
+      result.add(GroupeCategorieModel(
+        id: groupe['groupe_id'].toString(),
+        groupe: groupe['nom_groupe'],
+        categorie: categories.map<CategorieModel>((c) => CategorieModel(
+          libelle: c['nom_categorie'],
+          categorie_id: c['categorie_id'].toString(),
+          img: c['image_categorie'] ?? '',
+        )).toList(),
+      ));
+    }
 
-      var categories = await ApiServices().getCategoriesOfGroupe(
-        groupe_id.toString(),
-      );
-
-      categories.forEach((categorie) {
-        categoriesList.add(
-          CategorieModel(
-            libelle: categorie['nom_categorie'],
-            categorie_id: categorie['categorie_id'].toString(),
-            img: categorie['image_categorie'],
-          ),
-        );
-      });
-
-      setState(() {
-        categorieGroupes.add(
-          GroupeCategorieModel(
-            id: groupe['groupe_id'].toString(),
-            groupe: groupe['nom_groupe'],
-            categorie: categoriesList,
-          ),
-        );
-      });
+    setState(() {
+      categorieGroupes = result;
+      _loading = false;
     });
   }
 
   @override
   void initState() {
     super.initState();
-    getMainCategorieGroupes(main_categorie_id);
-  }
-
-  @override
-  void didUpdateWidget(covariant SousCategorieSection oldScreen) {
-    if (widget.main_categorie.main_categorie_id !=
-        oldScreen.main_categorie.main_categorie_id) {
-      // print('Parameter changed to: ${widget.main_categorie.main_categorie_id}');
-    }
-    super.didUpdateWidget(oldScreen);
-
     getMainCategorieGroupes(widget.main_categorie.main_categorie_id.toString());
   }
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: boxGroupeCategorie(context, groupe: categorieGroupes),
+  void didUpdateWidget(covariant SousCategorieSection oldScreen) {
+    super.didUpdateWidget(oldScreen);
+    if (widget.main_categorie.main_categorie_id !=
+        oldScreen.main_categorie.main_categorie_id) {
+      getMainCategorieGroupes(widget.main_categorie.main_categorie_id.toString());
+    }
+  }
+
+  // ─── Shimmer grille contenu ───────────────────────────────────────────────
+  Widget _shimmerContent() {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Titre groupe
+          FadeShimmer(height: 14, width: 100, radius: 6,
+              highlightColor: const Color(0xFFF5F5F5), baseColor: const Color(0xFFE8E8E8)),
+          const SizedBox(height: 16),
+          // Grille de cartes
+          Wrap(
+            spacing: 0,
+            runSpacing: 12,
+            children: List.generate(8, (_) => _shimmerCard()),
+          ),
+          const SizedBox(height: 24),
+          FadeShimmer(height: 14, width: 80, radius: 6,
+              highlightColor: const Color(0xFFF5F5F5), baseColor: const Color(0xFFE8E8E8)),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 0,
+            runSpacing: 12,
+            children: List.generate(6, (_) => _shimmerCard()),
+          ),
+        ],
+      ),
     );
   }
 
-  Column boxGroupeCategorie(
-    BuildContext context, {
-    required List<GroupeCategorieModel> groupe,
-  }) {
+  Widget _shimmerCard() {
+    return SizedBox(
+      width: 82,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FadeShimmer(
+            height: 64, width: 64, radius: 14,
+            highlightColor: const Color(0xFFF5F5F5),
+            baseColor: const Color(0xFFE8E8E8),
+          ),
+          const SizedBox(height: 6),
+          FadeShimmer(
+            height: 10, width: 60, radius: 4,
+            highlightColor: const Color(0xFFF5F5F5),
+            baseColor: const Color(0xFFE8E8E8),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return SingleChildScrollView(child: _shimmerContent());
+    }
+    return SingleChildScrollView(
+      child: _buildGroupes(context, groupe: categorieGroupes),
+    );
+  }
+
+  Widget _buildGroupes(BuildContext context, {required List<GroupeCategorieModel> groupe}) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < groupe.length; i++)
           Column(
-            mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               customCenterTitle(title: groupe[i].groupe as String),
               Wrap(
                 alignment: WrapAlignment.start,
                 children: [
+                  // Carte "Tout" pour le groupe
                   customCardCategorie(
                     image: demoPic,
                     title: 'Tout',
-                    press: () => {
-                      CustomPageRoute(
-                        ProduitParGroupe(
-                          groupe: groupe[i],
-                          typeView: 'DEFAULT',
-                        ),
-                        context,
-                      ),
-                    },
+                    press: () => CustomPageRoute(
+                      ProduitParGroupe(groupe: groupe[i], typeView: 'DEFAULT'),
+                      context,
+                    ),
                   ),
+                  // Cartes sous-catégories avec vraie image
                   for (var j = 0; j < groupe[i].categorie!.length; j++)
                     customCardCategorie(
-                      image: demoPic,
-                      title: groupe[i].categorie![j].libelle as String,
+                      image: (groupe[i].categorie![j].img?.isNotEmpty == true)
+                          ? groupe[i].categorie![j].img!
+                          : demoPic,
+                      title: groupe[i].categorie![j].libelle ?? '',
                       press: () => CustomPageRoute(
                         ProduitParCategorie(
                           typeView: 'DEFAULT',

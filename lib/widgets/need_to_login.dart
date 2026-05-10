@@ -101,34 +101,5 @@ Center requestLogin(BuildContext context) {
 }
 
 triggerAuthentification(BuildContext context) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    builder: (BuildContext context) {
-      return DraggableScrollableSheet(
-        initialChildSize: .8,
-        minChildSize: 0.1,
-        maxChildSize: .8,
-        expand: false,
-        builder: (BuildContext context, ScrollController scrollController) {
-          return Container(
-            width: MediaQuery.of(context).size.width,
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(width: 5, color: WHITE)),
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: SingleChildScrollView(
-              controller: scrollController,
-              physics: const NeverScrollableScrollPhysics(),
-              child: const SizedBox(
-                height: 900,
-                child: AuthentificationScreen(),
-              ),
-            ),
-          );
-        },
-      );
-    },
-  );
+  CustomPageRoute(const AuthentificationScreen(), context);
 }

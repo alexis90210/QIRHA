@@ -512,35 +512,45 @@ GestureDetector customCardCategorie({
 }) {
   return GestureDetector(
     onTap: press,
-    child: Column(
-      children: [
-        SizedBox(
-          width: 80,
-          height: 50,
-          child: Padding(
-            padding: const EdgeInsets.all(6.0),
+    child: Container(
+      width: 82,
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: INDIGO.withValues(alpha: 0.10),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
             child: FadeInImage.assetNetwork(
               placeholder: placeholder,
-              image: image.isNotEmpty ? image : demoPic,
-              fit: BoxFit.contain,
+              image: (image.isNotEmpty) ? image : demoPic,
+              fit: BoxFit.cover,
             ),
           ),
-        ),
-        SizedBox(
-          width: 75,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 8),
-            child: customCenterText(
+          const SizedBox(height: 6),
+          SizedBox(
+            width: 76,
+            child: Text(
               title,
               textAlign: TextAlign.center,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              maxLines: 3,
-              softWrap: true,
-              style: TextStyle(fontSize: 11, color: DARK),
+              style: TextStyle(fontSize: 11, color: DARK, fontWeight: FontWeight.w500, height: 1.3),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

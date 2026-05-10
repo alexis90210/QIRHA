@@ -1,4 +1,4 @@
-// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names, use_build_context_synchronously
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:qirha/model/all_model.dart';
@@ -27,25 +27,86 @@ class ApiServices {
       Response response = await dio.post('/user/login', data: jsonData);
 
       if (response.data['code'] == 'success') {
-        if (response.data['status'] == '1') {
-          prefs.setString(
-            'utilisateur_id',
-            response.data['utilisateur_id'].toString(),
-          );
-          Navigator.of(context).popAndPushNamed('/');
-        } else {
-          print('Status :${response.data['status']} ');
-        }
+        final data = response.data['data'];
+        prefs.setString('utilisateur_id', data['utilisateur_id'].toString());
+        prefs.setString('access_token', response.data['access_token'] ?? '');
+        prefs.setString('nom_utilisateur', data['nom_utilisateur'] ?? '');
+        prefs.setString('mobile', data['login'] ?? '');
+        Navigator.of(context).pushReplacementNamed('/');
       } else {
         CustomAlertDialog.showCustomAlert(
           context: context,
           title: 'Erreur',
-          message: 'Identifiants incorrectes',
+          message: response.data['message'] ?? 'Identifiants incorrects',
         );
       }
+    } on DioException catch (e) {
+      final msg = e.response?.data?['message'] ?? 'Identifiants incorrects';
+      CustomAlertDialog.showCustomAlert(
+        context: context,
+        title: 'Erreur',
+        message: msg,
+      );
     } catch (error) {
       print("EXCEPTION [loginUser] (/user/login) : $error");
-      return [];
+      CustomAlertDialog.showCustomAlert(
+        context: context,
+        title: 'Erreur',
+        message: 'Impossible de se connecter au serveur',
+      );
+    }
+  }
+
+  registerUser(
+    BuildContext context, {
+    required String mobile,
+    required String mot_de_passe,
+  }) async {
+    try {
+      Map<String, dynamic> jsonData = {
+        'mobile': mobile,
+        'mot_de_passe': mot_de_passe,
+      };
+      Response response = await dio.post('/users/create', data: jsonData);
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {'code': 'error', 'message': 'Erreur réseau'};
+    } catch (error) {
+      print("EXCEPTION [registerUser] (/users/create) : $error");
+      return {'code': 'error', 'message': 'Impossible de se connecter au serveur'};
+    }
+  }
+
+  checkFavori(String utilisateur_id, String produit_id) async {
+    try {
+      Response response = await dio.post(
+        '/utilisateur-produit-favoris/$utilisateur_id/$produit_id',
+      );
+      return response.data;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  addFavori(String utilisateur_id, String produit_id) async {
+    try {
+      Response response = await dio.post(
+        '/utilisateur-produit-favoris/$utilisateur_id/$produit_id/create',
+      );
+      return response.data;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  deleteFavori(int utilisateur_produit_favoris_id) async {
+    try {
+      Response response = await dio.delete(
+        '/utilisateur-produit-favoris/$utilisateur_produit_favoris_id',
+      );
+      return response.data;
+    } catch (error) {
+      return null;
     }
   }
 
@@ -312,6 +373,16 @@ class ApiServices {
       print(
         "EXCEPTION [getArticlesCommande] (/articles-commande/$commande_id) : $error",
       );
+      return [];
+    }
+  }
+
+  getFavorisOfUser(String utilisateur_id) async {
+    try {
+      Response response = await dio.post('/utilisateur-produit-favoris/$utilisateur_id');
+      return response.data;
+    } catch (error) {
+      print("EXCEPTION [getFavorisOfUser] : $error");
       return [];
     }
   }

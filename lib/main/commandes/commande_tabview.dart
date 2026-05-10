@@ -12,6 +12,8 @@ import 'package:qirha/main/commandes/detail_commande.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
+import 'package:qirha/widgets/empty/empty_state.dart';
+import 'package:qirha/widgets/promo_section.dart';
 
 class CommandeTabView extends StatefulWidget {
   const CommandeTabView({super.key, required this.status});
@@ -117,24 +119,23 @@ class _CommandeTabViewState extends State<CommandeTabView> {
                         ),
                       ),
                     ),
-
                   espacementWidget(height: 10),
+                  const PromoSection(title: 'Vous aimerez aussi'),
+                  espacementWidget(height: 20),
                 ],
               )
-            : Container(
-                child: Center(
-                  child: Column(
-                    children: [
-                      // MySvgImageWidget(asset: empty, height: 130, width: 130),
-                      espacementWidget(height: 200),
-                      Text(
-                        'Aucunes commandes ...',
-                        style: TextStyle(fontSize: 12),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+            : Column(
+                children: [
+                  EmptyState(
+                    icon: HeroIcons.shoppingBag,
+                    title: 'Aucune commande',
+                    subtitle: 'Vous n\'avez pas encore de commande dans cette catégorie.',
+                    ctaLabel: 'Acheter maintenant',
+                    onCta: () => Navigator.of(context).popUntil((route) => route.isFirst),
                   ),
-                ),
+                  const PromoSection(title: 'Profitez de ces offres !'),
+                  espacementWidget(height: 20),
+                ],
               ),
       ),
     );

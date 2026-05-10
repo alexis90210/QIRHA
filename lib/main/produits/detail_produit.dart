@@ -4,6 +4,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:qirha/api/services.dart';
+import 'package:qirha/api/shared_preferences.dart'; // prefs global
 import 'package:qirha/functions/util_functions.dart';
 import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/loading_process.dart';
@@ -39,9 +40,10 @@ class _DetailProduitState extends State<DetailProduit> {
   final List<ProduitCaracteristiqueModel> produitCaracteristiqueArgumentVente =
       [];
 
-  bool isLogged = true;
+  bool isLogged = false;
   bool isActiveHeartFavoris = false;
   bool isLoadingHeartFavoris = false;
+  int? _favoriId;
 
   var produitAllCaracteristiques = [];
 
@@ -61,12 +63,53 @@ class _DetailProduitState extends State<DetailProduit> {
 
     produit = widget.produit;
     reduction = widget.produit.est_en_promo == true;
+    isLogged = (prefs.getString('utilisateur_id') ?? '').isNotEmpty;
 
     getProduitPrixMinimumParams();
     getProduitCaracteristique();
     getProduitAllCaracteristiques();
     getProduitAvisStats();
     getProduitAvis();
+    if (isLogged) _checkFavori();
+  }
+
+  Future<void> _checkFavori() async {
+    final uid = prefs.getString('utilisateur_id') ?? '';
+    final pid = widget.produit.produit_id ?? '';
+    if (uid.isEmpty || pid.isEmpty) return;
+    final data = await ApiServices().checkFavori(uid, pid);
+    if (data != null && data['utilisateur_produit_favoris_id'] != null) {
+      setState(() {
+        isActiveHeartFavoris = true;
+        _favoriId = data['utilisateur_produit_favoris_id'];
+      });
+    }
+  }
+
+  Future<void> _toggleFavori() async {
+    final uid = prefs.getString('utilisateur_id') ?? '';
+    final pid = widget.produit.produit_id ?? '';
+    if (uid.isEmpty || pid.isEmpty) return;
+
+    setState(() => isLoadingHeartFavoris = true);
+
+    if (isActiveHeartFavoris && _favoriId != null) {
+      await ApiServices().deleteFavori(_favoriId!);
+      setState(() {
+        isActiveHeartFavoris = false;
+        _favoriId = null;
+      });
+    } else {
+      final data = await ApiServices().addFavori(uid, pid);
+      if (data != null && data['utilisateur_produit_favoris_id'] != null) {
+        setState(() {
+          isActiveHeartFavoris = true;
+          _favoriId = data['utilisateur_produit_favoris_id'];
+        });
+      }
+    }
+
+    setState(() => isLoadingHeartFavoris = false);
   }
 
   Future<void> getProduitAllCaracteristiques() async {
@@ -177,13 +220,11 @@ class _DetailProduitState extends State<DetailProduit> {
       return ProduitAvisModel(
         images: images_list,
         commentaire: item['commentaire'],
-        est_verifie: item['utilisateur']['est_verifie'],
-        nom_couleur: item['couleur']['nom_couleur'],
-        code_taille: item['taille']['code_taille'],
-        nom_utilisateur: item['utilisateur']['nom_utilisateur'],
+        est_verifie: item['utilisateur']?['est_verifie'],
+        nom_utilisateur: item['utilisateur']?['nom_utilisateur'],
         note: item['note'],
         produit_avis_id: item['produit_avis_id'],
-        utilisateur_id: item['utilisateur']['utilisateur_id'],
+        utilisateur_id: item['utilisateur']?['utilisateur_id'],
       );
     }).toList();
 
@@ -221,7 +262,7 @@ class _DetailProduitState extends State<DetailProduit> {
   Future<void> onPressAjouterAuPanier() async {
     LoadingProcess.showLoading(text: 'Insertion dans le panier...');
 
-    var utilisateur_id = '1'; // prefs.getString('utilisateur_id');
+    var utilisateur_id = prefs.getString('utilisateur_id') ?? '';
 
     AddPanierModel panierItem = AddPanierModel(
       quantite: selected_quantite,
@@ -320,19 +361,7 @@ class _DetailProduitState extends State<DetailProduit> {
                       isActive: isActiveHeartFavoris,
                       color: LIGHT,
                       icon: Icons.favorite_border,
-                      onTap: () {
-                        setState(() {
-                          isLoadingHeartFavoris = true;
-                        });
-
-                        // Fetch simulating
-                        Future.delayed(const Duration(seconds: 1), () {
-                          setState(() {
-                            isLoadingHeartFavoris = false;
-                            isActiveHeartFavoris = !isActiveHeartFavoris;
-                          });
-                        });
-                      },
+                      onTap: _toggleFavori,
                     ),
                   ],
                 ),
@@ -996,7 +1025,7 @@ class _DetailProduitState extends State<DetailProduit> {
                   ],
                 ),
                 // Rate
-                CustomRateStars(produit: widget.produit),
+                CustomRateStars(note: produit_avis.note?.toDouble()),
               ],
             ),
             SizedBox(
@@ -1005,10 +1034,6 @@ class _DetailProduitState extends State<DetailProduit> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  customText(
-                    'Couleur: ${produit_avis.nom_couleur}, Taille: ${produit_avis.code_taille}',
-                    style: TextStyle(fontSize: 11, color: LIGHT),
-                  ),
                   Row(
                     children: [
                       SizedBox(
@@ -1133,7 +1158,10 @@ class _DetailProduitState extends State<DetailProduit> {
             'Avis (${produitAvisStats.isNotEmpty ? produitAvisStats[0].totaux_avis : 0})',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
-          CustomRateStars(produit: widget.produit),
+          CustomRateStars(
+            note: widget.produit.note_moyenne,
+            nombreAvis: widget.produit.nombre_avis,
+          ),
         ],
       ),
     );

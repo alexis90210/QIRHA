@@ -10,6 +10,7 @@ import 'package:qirha/model/all_model.dart';
 import 'package:qirha/res/colors.dart';
 import 'package:qirha/res/utils.dart';
 import 'package:qirha/widgets/empty/no_commande.dart';
+import 'package:qirha/widgets/promo_section.dart';
 
 class MesCommandesTabTout extends StatefulWidget {
   const MesCommandesTabTout({super.key});
@@ -113,9 +114,17 @@ class _MesCommandesTabToutState extends State<MesCommandesTabTout> {
                             ),
                           ),
                           espacementWidget(height: 10),
+                          const PromoSection(title: 'Vous aimerez aussi'),
+                          espacementWidget(height: 20),
                         ],
                       )
-                    : const Center(child: NoCommandeWidget()),
+                    : const Column(
+                        children: [
+                          NoCommandeWidget(),
+                          PromoSection(title: 'Profitez de ces offres !'),
+                          SizedBox(height: 20),
+                        ],
+                      ),
               ),
             ],
           ),
